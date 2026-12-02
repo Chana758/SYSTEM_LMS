@@ -27,7 +27,7 @@
             <span class="hidden sm:inline text-[10px] font-black text-white uppercase tracking-widest bg-blue-500/50 dark:bg-blue-950/40 px-2.5 py-1 rounded-full border border-blue-400/40">{{ t('members.database') }}</span>
           </div>
           <div>
-            <p class="text-2xl sm:text-3xl font-black tracking-tight leading-none mb-1.5 text-white">{{ store.pagination.total || 0 }}</p>
+            <p class="text-2xl sm:text-3xl font-black tracking-tight leading-none mb-1.5 text-white">{{ store.stats.total || 0 }}</p>
             <p class="text-[11px] font-bold text-blue-100 tracking-wide">{{ t('members.totalMembers') }}</p>
           </div>
         </div>
@@ -345,9 +345,9 @@ function onAccountsChanged() {
 // NOTE: these three counts only cover the CURRENT page of results.
 // For exact totals across all pages, have GET /members return a `stats` object
 // (total / active / inactive / expired) and read it from the store instead.
-const activeCount = computed(() => store.members.filter((m) => m.status === 'active').length)
-const inactiveCount = computed(() => store.members.filter((m) => m.status === 'inactive').length)
-const expiredCount = computed(() => store.members.filter((m) => m.status === 'expired').length)
+const activeCount = computed(() => store.stats.active)
+const inactiveCount = computed(() => store.stats.inactive)
+const expiredCount = computed(() => store.stats.expired)
 
 // ---- Membership types for the filter (same source as MemberForm) ----
 const membershipTypes = ref([
