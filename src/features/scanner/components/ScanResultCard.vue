@@ -73,7 +73,7 @@
           v-if="borrowMode === 'borrowOther'"
           class="text-sm text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-400/25 rounded-xl px-3.5 py-2.5 mb-3"
         >
-          {{ t('scanner.result.otherCopiesAvailable', { n: stats?.available_copies ?? 0 }) }}
+          {{ t('scanner.otherCopiesAvailable', { n: stats?.available_copies ?? 0 }) }}
         </p>
         <p
           v-else-if="borrowMode === 'reserve'"
