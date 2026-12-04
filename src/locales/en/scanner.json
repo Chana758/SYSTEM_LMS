@@ -15,7 +15,6 @@
   "resultsAppear": "Results appear instantly as staff scan books",
   "scanFailed": "Failed to process scan. Check your connection and try again.",
   "confirmClear": "Are you sure you want to clear this audit session?",
-  "foundBorrowed": "Found · Currently borrowed",
   "copiesAvailable": "{available}/{total} copies available",
   "otherCopiesAvailable": "This copy is checked out, but {n} other copy(ies) are available. Borrow one directly.",
   " borrowAvailableCopy": "Borrow an available copy",
@@ -80,7 +79,8 @@
     "returnConfirmedMsg": "Return confirmed successfully.",
     "confirmReturnFailed": "Failed to confirm return.",
     "copyStatus": "Copy status: {status}",
-    "copiesAvailable": "{available}/{total} copies available"
+    "copiesAvailable": "{available}/{total} copies available",
+    "foundBorrowed": "Found · Currently borrowed"
   },
   "historyPage": {
     "title": "Scan History",
