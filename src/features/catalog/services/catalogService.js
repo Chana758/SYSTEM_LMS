@@ -37,6 +37,9 @@ export const catalogService = {
   submitReview(bookId, payload) {
     return apiClient.post(ENDPOINTS.BOOKS.REVIEWS(bookId), payload)
   },
+  deleteReview(reviewId) {
+    return apiClient.delete(ENDPOINTS.BOOKS.REVIEW_DELETE(reviewId))
+  },
 
   // Categories
   listCategories(params = {}) {

@@ -118,7 +118,16 @@ export const useCatalogStore = defineStore('catalog', {
         const { data } = await catalogService.submitReview(bookId, payload)
         return { success: true, message: data.message, data: data.review }
       } catch (e) {
-        return { success: false, message: e.response?.data?.message || 'Failed to submit review', errors: e.response?.data?.errors }
+        return { success: false, code: e.response?.data?.code, message: e.response?.data?.message || 'Failed to submit review', errors: e.response?.data?.errors }
+      }
+    },
+
+    async deleteReview(reviewId) {
+      try {
+        const { data } = await catalogService.deleteReview(reviewId)
+        return { success: true, message: data.message }
+      } catch (e) {
+        return { success: false, code: e.response?.data?.code, message: e.response?.data?.message || 'Failed to delete review' }
       }
     },
 
