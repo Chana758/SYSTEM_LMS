@@ -204,7 +204,8 @@
       "finePerDay": "Fine per day (៛)",
       "depositAmount": "Deposit (KHR, 0 = none)",
       "selfCheckout": "Allow self-checkout at the kiosk",
-      "selfCheckoutHint": "Members scan their card, enter a PIN and scan books without going to the desk. Suggested: on for students/teachers, off for external members."
+      "selfCheckoutHint": "Members scan their card, enter a PIN and scan books without going to the desk. Suggested: on for students/teachers, off for external members.",
+      "maxReservations": "Reservations at a time (empty = library limit)"
     },
     "colDeposit": "Deposit",
     "colSelf": "Self-checkout"

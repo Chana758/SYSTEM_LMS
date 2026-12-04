@@ -45,7 +45,7 @@
 
     <p v-if="error" class="text-xs font-semibold text-red-600">{{ error }}</p>
 
-    <PayKhqrModal v-if="paying" :deposit-member-id="memberId" :title="t('fines.deposit.payTitle')" @close="paying = false; load()" @paid="load" />
+    <PayKhqrModal v-if="paying" :deposit-member-id="memberId" :title="t('fines.deposit.payTitle')" @close="paying = false; load()" @paid="paying = false; load()" />
   </div>
 </template>
 
@@ -61,6 +61,8 @@ import { formatMoney } from '@/utils/currencyHelper'
 const props = defineProps({
   memberId: { type: [Number, String], required: true },
 })
+// The borrow desk reloads the member when the deposit changes
+const emit = defineEmits(['changed'])
 
 const { t } = useI18n()
 const toast = useToast()
@@ -86,8 +88,10 @@ function formatDate(v) {
 }
 
 async function load() {
+  const before = d.value?.deposit_status
   const { data } = await paymentService.deposit(props.memberId)
   d.value = data
+  if (before && before !== data.deposit_status) emit('changed')
 }
 
 async function run(action) {

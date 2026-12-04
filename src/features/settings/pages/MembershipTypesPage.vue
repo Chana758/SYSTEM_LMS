@@ -273,7 +273,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 const router = useRouter()
 
-const DEFAULT_RULES = { loan_days: 14, max_books: 3, max_renewals: 2, renew_days: 7, fine_per_day: 500, deposit_amount: 0, self_checkout: false }
+const DEFAULT_RULES = { loan_days: 14, max_books: 3, max_renewals: 2, renew_days: 7, fine_per_day: 500, deposit_amount: 0, self_checkout: false, max_reservations: null }
 
 // Loan-rule inputs rendered in the modal (limits mirror MembershipTypeRequest)
 const ruleFields = [
@@ -284,6 +284,8 @@ const ruleFields = [
   { key: 'fine_per_day', label: 'finePerDay',  min: 0, max: 100000 },
   // B6.2: deposit external members pay before borrowing (0 = none)
   { key: 'deposit_amount', label: 'depositAmount', min: 0, max: 1000000 },
+  // 05/12: reservations at a time (empty = library-wide limit; externals 1)
+  { key: 'max_reservations', label: 'maxReservations', min: 0, max: 20 },
 ]
 
 const types = ref([])
@@ -388,6 +390,7 @@ function openEdit(type) {
     fine_per_day: type.fine_per_day ?? DEFAULT_RULES.fine_per_day,
     deposit_amount: type.deposit_amount ?? DEFAULT_RULES.deposit_amount,
     self_checkout: !!type.self_checkout,
+    max_reservations: type.max_reservations ?? null,
   })
   formErrors.value = {}
   showModal.value = true

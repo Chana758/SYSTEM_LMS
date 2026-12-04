@@ -32,7 +32,7 @@
     <!-- Member loaded -->
     <div v-else class="p-4 sm:p-5 space-y-3">
       <div class="flex items-start gap-3">
-        <img v-if="member.avatar" :src="member.avatar" alt="" class="w-12 h-12 rounded-xl object-cover bg-white" />
+        <img v-if="member.avatar && !avatarBroken" :src="coverUrl(member.avatar)" @error="avatarBroken = true" alt="" class="w-12 h-12 rounded-xl object-cover bg-white" />
         <div v-else class="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-lg font-black text-emerald-700">{{ (member.name || '?').slice(0, 1) }}</div>
         <div class="flex-1 min-w-0">
           <p class="text-base font-black text-slate-900 dark:text-white truncate">{{ member.name }}<span v-if="member.name_en" class="ml-2 text-sm font-semibold text-slate-500">{{ member.name_en }}</span></p>
@@ -84,11 +84,7 @@
           <input v-model="check.id" type="checkbox" class="w-4 h-4 accent-emerald-600" />
           {{ t('auth.pending.idChecked') }}
         </label>
-        <label v-if="depositOf(check.type) > 0 && member.deposit_status !== 'paid'" class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
-          <input v-model="check.cash" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-          {{ t('scanner.desk.depositCash', { amount: formatMoney(depositOf(check.type)) }) }}
-        </label>
-        <p v-if="depositOf(check.type) > 0 && member.deposit_status !== 'paid' && !check.cash" class="text-[11px] text-amber-700 dark:text-amber-300">{{ t('scanner.desk.depositLater') }}</p>
+        <p v-if="depositOf(check.type) > 0 && member.deposit_status !== 'paid'" class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">{{ t('scanner.desk.depositNext', { amount: formatMoney(depositOf(check.type)) }) }}</p>
         <button type="button" :disabled="!check.id || check.busy" @click="confirmCheck"
           class="w-full h-10 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black disabled:opacity-50 cursor-pointer">
           {{ check.busy ? '…' : t('scanner.desk.checkNow') }}
@@ -96,6 +92,12 @@
         <p v-if="check.error" class="text-[11px] font-bold text-rose-600">{{ check.error }}</p>
       </div>
       <p v-else class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">{{ t('scanner.desk.step2', { n: remaining }) }}</p>
+
+      <!-- Deposit still owed (externals): cash with change, or the member scans a KHQR -->
+      <DepositAdminCard v-if="!member.needs_check && member.deposit_status === 'unpaid'" :member-id="member.id" @changed="reload" />
+
+      <!-- Unpaid fines: pay here, no need to open the Fines page -->
+      <DeskFines :member-id="member.id" :total="Number(loans.unpaid_fines_khr || 0)" @changed="reload" />
 
       <details v-if="current.length" class="text-xs text-slate-600 dark:text-slate-300">
         <summary class="cursor-pointer font-bold">{{ t('scanner.desk.currentLoans', { n: current.length }) }}</summary>
@@ -114,6 +116,9 @@
 import { ref, computed, reactive, watch } from 'vue'
 import apiClient from '@/api/axios'
 import { memberAccountService } from '@/features/members/services/memberAccountService'
+import DepositAdminCard from '@/features/members/components/DepositAdminCard.vue'
+import DeskFines from './DeskFines.vue'
+import { coverUrl } from '@/utils/coverUrl'
 import { useI18n } from 'vue-i18n'
 import { IdentificationIcon } from '@heroicons/vue/24/outline'
 import { scannerService } from '../services'
@@ -131,6 +136,14 @@ const loans = computed(() => props.data?.loans || {})
 const current = computed(() => props.data?.current || [])
 const refusal = computed(() => loans.value.refusal || null)
 const remaining = computed(() => Math.max(0, (loans.value.max_books || 0) - (loans.value.active_loans || 0)))
+
+const avatarBroken = ref(false)
+watch(() => props.data?.member?.id, () => { avatarBroken.value = false })
+
+// Reload the same member after a payment or a check (refusal disappears when all is paid)
+function reload() {
+  if (member.value) emit('lookup', member.value.membership_no)
+}
 
 // ---- One-time desk check (self sign-ups) ----
 const types = ref([])
@@ -156,10 +169,10 @@ async function confirmCheck() {
     await memberAccountService.approve(member.value.id, {
       membership_type: check.type,
       id_checked: check.id,
-      deposit_paid_cash: check.cash,
+      deposit_paid_cash: false,
     })
-    // Reload the member: the refusal disappears and borrowing can start
-    emit('lookup', member.value.membership_no)
+    // Reload the member: the deposit box (externals) or "can borrow" appears
+    reload()
   } catch (e) {
     const d = e.response?.data
     check.error = (d?.errors && Object.values(d.errors)[0]?.[0]) || d?.message || 'Error'

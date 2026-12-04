@@ -210,8 +210,9 @@
     "notChecked": "Not checked yet",
     "depositPaid": "Deposit paid",
     "checkTitle": "First borrow: check the ID once",
-    "depositCash": "Took the {amount} deposit in cash now",
-    "depositLater": "Without the deposit they still cannot borrow (they can pay by KHQR in the app).",
-    "checkNow": "Check now"
+    "checkNow": "Check now",
+    "finesTitle": "Unpaid fines — pay them here",
+    "pay": "Pay",
+    "depositNext": "After Check, a {amount} deposit box appears: take cash or let them scan a KHQR."
   }
 }
