@@ -10,7 +10,7 @@
   "verified": "Verified",
   "dormant": "Dormant",
   "renewal": "Renewal",
-  "searchPlaceholder": "Search by name, email, membership no...",
+  "searchPlaceholder": "Search by name, email, membership no, student ID or class…",
   "allStatuses": "All Statuses",
   "statusActive": "Active",
   "statusInactive": "Inactive",
