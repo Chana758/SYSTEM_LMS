@@ -16,6 +16,13 @@ export const useMemberStore = defineStore('member', () => {
     per_page: 15,
   })
 
+    const stats = reactive({
+    total: 0,
+    active: 0,
+    inactive: 0,
+    expired: 0,
+  })
+
   const filters = reactive({
     search: '',
     status: '',
@@ -44,6 +51,7 @@ export const useMemberStore = defineStore('member', () => {
       pagination.last_page = data.last_page
       pagination.total = data.total
       pagination.per_page = data.per_page
+            if (data.stats) Object.assign(stats, data.stats)
     } catch (e) {
       errors.value = { general: 'Failed to load members.' }
       members.value = []
@@ -156,6 +164,7 @@ export const useMemberStore = defineStore('member', () => {
     loading,
     errors,
     pagination,
+    stats,
     filters,
     // actions
     fetchList,
