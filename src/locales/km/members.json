@@ -148,5 +148,30 @@
     "print": "បោះពុម្ព",
     "close": "រួចរាល់",
     "slipTitle": "Smart Nexus · Login"
+  },
+  "notify": {
+    "title": "ទទួលការជូនដំណឹង",
+    "subtitle": "ការរំលឹកថ្ងៃសង សៀវភៅកក់រួចរាល់ និងការបង់ប្រាក់ នឹងផ្ញើមកទីនេះ",
+    "linkedAs": "បានភ្ជាប់ជាមួយ {name}",
+    "yourAccount": "គណនីរបស់អ្នក",
+    "botOff": "Bot មិនទាន់កំណត់នៅលើ Server",
+    "notLinked": "មិនទាន់ភ្ជាប់",
+    "on": "បើក",
+    "off": "បិទ",
+    "step1": "1. ស្កេន QR នេះដោយទូរស័ព្ទ ឬចុច «បើក Telegram»",
+    "step2": "2. នៅក្នុង Telegram ចុច START",
+    "openTelegram": "បើក Telegram",
+    "waiting": "កំពុងរង់ចាំអ្នកចុច START…",
+    "newLink": "បង្កើត Link ថ្មី",
+    "connect": "ភ្ជាប់ Telegram",
+    "receive": "ទទួលសារតាម Telegram",
+    "disconnect": "ផ្តាច់",
+    "disconnectConfirm": "ផ្តាច់ Telegram? អ្នកនឹងមិនទទួលសារពីបណ្ណាល័យតាម Telegram ទៀតទេ។",
+    "email": "Email",
+    "noEmail": "គណនីនេះគ្មាន Email",
+    "emailOff": "Server មិនទាន់កំណត់ការផ្ញើ Email",
+    "test": "ផ្ញើសារតេស្តមកខ្ញុំ",
+    "nothingToSend": "មិនទាន់មានផ្លូវណាសម្រាប់ផ្ញើទេ",
+    "linkedOk": "បានភ្ជាប់ Telegram ✅"
   }
 }
