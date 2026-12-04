@@ -93,9 +93,6 @@
         <AccountSettings />
       </div>
       <div class="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-6 md:p-8 shadow-2xs">
-        <NotifyChannelsCard />
-      </div>
-      <div class="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-6 md:p-8 shadow-2xs">
         <SelfCheckoutPin />
       </div>
       <div class="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-6 md:p-8 shadow-2xs">
@@ -124,7 +121,6 @@ import AccountSettings from '@/features/settings/components/AccountSettings.vue'
 import LogoutAllCard from '@/features/settings/components/LogoutAllCard.vue'
 import DepositCard from '../components/DepositCard.vue'
 import SelfCheckoutPin from '../components/SelfCheckoutPin.vue'
-import NotifyChannelsCard from '../components/NotifyChannelsCard.vue'
 
 const { t } = useI18n()
 const store = useMemberStore()
