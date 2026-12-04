@@ -320,7 +320,8 @@ const store = useMemberStore()
 const showCreateModal = ref(false)
 
 // Block 1 tabs
-const tab = ref('list')
+// Telegram/bell links can open a tab directly: /members?tab=pending
+const tab = ref(['list', 'pending', 'import'].includes(String(new URLSearchParams(window.location.search).get('tab'))) ? new URLSearchParams(window.location.search).get('tab') : 'list')
 const pendingCount = ref(0)
 const tabs = computed(() => [
   { key: 'list', label: t('members.pageTitle') },
