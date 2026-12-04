@@ -65,6 +65,8 @@
         <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 py-2">
           <p class="text-[11px] text-slate-500">{{ t('scanner.desk.fines') }}</p>
           <p class="text-lg font-black tabular-nums" :class="loans.unpaid_fines_khr ? 'text-rose-600' : 'text-slate-900 dark:text-white'">{{ formatMoney(loans.unpaid_fines_khr || 0) }}</p>
+          <!-- Still growing on late books (charged when the book comes back) -->
+          <p v-if="loans.accruing_fines_khr" class="text-[10px] font-bold text-amber-600 dark:text-amber-300">+ {{ formatMoney(loans.accruing_fines_khr) }} {{ t('scanner.desk.accruing') }}</p>
         </div>
       </div>
 

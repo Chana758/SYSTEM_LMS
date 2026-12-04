@@ -213,6 +213,7 @@
     "checkNow": "Check now",
     "finesTitle": "Unpaid fines — pay them here",
     "pay": "Pay",
-    "depositNext": "After Check, a {amount} deposit box appears: take cash or let them scan a KHQR."
+    "depositNext": "After Check, a {amount} deposit box appears: take cash or let them scan a KHQR.",
+    "accruing": "growing"
   }
 }
