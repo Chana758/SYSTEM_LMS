@@ -148,5 +148,30 @@
     "print": "Print",
     "close": "Done",
     "slipTitle": "Smart Nexus · Login"
+  },
+  "notify": {
+    "title": "Notifications",
+    "subtitle": "Due-date reminders, reservations ready and payments are sent here",
+    "linkedAs": "Connected to {name}",
+    "yourAccount": "your account",
+    "botOff": "Bot not set up on the server",
+    "notLinked": "Not connected",
+    "on": "On",
+    "off": "Off",
+    "step1": "1. Scan this QR with your phone or tap “Open Telegram”",
+    "step2": "2. In Telegram press START",
+    "openTelegram": "Open Telegram",
+    "waiting": "Waiting for you to press START…",
+    "newLink": "New link",
+    "connect": "Connect Telegram",
+    "receive": "Receive Telegram messages",
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "Disconnect Telegram? You will no longer get library messages there.",
+    "email": "Email",
+    "noEmail": "No email on this account",
+    "emailOff": "Email sending is not set up on the server",
+    "test": "Send me a test message",
+    "nothingToSend": "Nothing set up to send to yet",
+    "linkedOk": "Telegram connected ✅"
   }
 }
