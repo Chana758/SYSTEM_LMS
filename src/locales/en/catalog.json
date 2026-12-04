@@ -109,7 +109,20 @@
     "submitReview": "Submit Review",
     "noReviews": "No reviews yet",
     "beFirstReview": "Be the first member to review this book!",
-    "loadingDetail": "Loading book details..."
+    "loadingDetail": "Loading book details...",
+    "editReview": "Edit your review",
+    "updateReview": "Save changes",
+    "yourReview": "You",
+    "reviewNeedBorrow": "Borrow this book first to review it",
+    "reviewNeedBorrowHint": "Only readers who actually borrowed a book can rate it, so ratings stay trustworthy.",
+    "reviewSaved": "Review saved",
+    "reviewDeleted": "Review deleted",
+    "deleteMyReview": "Delete my review",
+    "removeReview": "Remove this review",
+    "confirmDeleteMine": "Delete your review?",
+    "confirmDeleteOther": "Remove this review from the book?",
+    "deleteYes": "Delete",
+    "notOwner": "You can only delete your own review"
   },
   "common": {
     "cancel": "Cancel",

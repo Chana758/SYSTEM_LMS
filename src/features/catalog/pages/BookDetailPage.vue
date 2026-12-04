@@ -219,9 +219,18 @@
         </span>
       </div>
 
-      <!-- Submit Review Box -->
-      <div class="bg-slate-50/70 dark:bg-white/5 rounded-xl p-4 sm:p-5 border border-slate-200/70 dark:border-white/10 space-y-4">
-        <p class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">{{ t('catalog.detail.leaveReview') }}</p>
+      <!-- Members who never borrowed this book: explain instead of showing a form that will be refused -->
+      <div v-if="reviewAccess.is_member && !reviewAccess.can_review" class="flex items-start gap-3 rounded-xl p-4 border border-amber-200/70 dark:border-amber-400/20 bg-amber-50/70 dark:bg-amber-500/10">
+        <span class="text-lg leading-none">📖</span>
+        <div>
+          <p class="text-xs font-bold text-amber-800 dark:text-amber-200">{{ t('catalog.detail.reviewNeedBorrow') }}</p>
+          <p class="text-[11px] text-amber-700/80 dark:text-amber-300/80 mt-0.5">{{ t('catalog.detail.reviewNeedBorrowHint') }}</p>
+        </div>
+      </div>
+
+      <!-- Submit Review Box (only members who borrowed this book) -->
+      <div v-if="reviewAccess.can_review" class="bg-slate-50/70 dark:bg-white/5 rounded-xl p-4 sm:p-5 border border-slate-200/70 dark:border-white/10 space-y-4">
+        <p class="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">{{ myReview ? t('catalog.detail.editReview') : t('catalog.detail.leaveReview') }}</p>
         <div>
           <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">{{ t('catalog.detail.yourRating') }}</span>
           <StarRating v-model="myRating" />
@@ -231,7 +240,7 @@
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <button @click="handleSubmitReview" :disabled="!myRating" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider disabled:opacity-40 transition-all shadow-sm cursor-pointer">
-            {{ t('catalog.detail.submitReview') }}
+            {{ myReview ? t('catalog.detail.updateReview') : t('catalog.detail.submitReview') }}
           </button>
           <p v-if="reviewMessage" class="text-xs font-bold" :class="reviewSuccess ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'">{{ reviewMessage }}</p>
         </div>
@@ -239,6 +248,7 @@
 
       <!-- Reviews Feed -->
       <div class="space-y-3 sm:space-y-4 pt-2">
+        <p v-if="deleteMessage" class="text-xs font-bold" :class="deleteSuccess ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'">{{ deleteMessage }}</p>
         <div v-if="!store.reviews.length" class="text-slate-400 text-xs text-center py-10 sm:py-12">
           <span class="text-2xl mb-1 block">💬</span>
           <p class="font-bold text-slate-700 dark:text-slate-200">{{ t('catalog.detail.noReviews') }}</p>
@@ -246,10 +256,23 @@
         </div>
         <div v-for="r in store.reviews" :key="r.id" class="p-4 rounded-xl border border-slate-100 dark:border-white/10 bg-slate-50/40 dark:bg-white/5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <span class="text-xs font-bold text-slate-900 dark:text-white break-words min-w-0">{{ r.member?.user?.name || 'Anonymous' }}</span>
+            <span class="text-xs font-bold text-slate-900 dark:text-white break-words min-w-0">
+              {{ r.member?.user?.name || 'Anonymous' }}
+              <span v-if="isMine(r)" class="ml-1.5 px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">{{ t('catalog.detail.yourReview') }}</span>
+            </span>
             <StarRating :model-value="r.rating" readonly />
           </div>
           <p v-if="r.comment" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed break-words">{{ r.comment }}</p>
+          <div v-if="isMine(r) || canManage" class="flex items-center justify-end gap-2 pt-1">
+            <template v-if="confirmDeleteId === r.id">
+              <span class="text-[11px] font-bold text-rose-600 dark:text-rose-300">{{ isMine(r) ? t('catalog.detail.confirmDeleteMine') : t('catalog.detail.confirmDeleteOther') }}</span>
+              <button @click="handleDeleteReview(r)" :disabled="deleting" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer">{{ t('catalog.detail.deleteYes') }}</button>
+              <button @click="confirmDeleteId = null" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 text-[11px] font-bold cursor-pointer">{{ t('catalog.common.cancel') }}</button>
+            </template>
+            <button v-else @click="confirmDeleteId = r.id" class="px-2.5 py-1 rounded-lg text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-[11px] font-bold cursor-pointer">
+              {{ isMine(r) ? t('catalog.detail.deleteMyReview') : t('catalog.detail.removeReview') }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -264,7 +287,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { EyeIcon } from '@heroicons/vue/24/outline'
@@ -289,6 +312,10 @@ const myComment = ref('')
 const reviewMessage = ref('')
 const reviewSuccess = ref(false)
 const showManage = ref(false)
+const confirmDeleteId = ref(null)
+const deleting = ref(false)
+const deleteMessage = ref('')
+const deleteSuccess = ref(false)
 const selectedCopy = ref(null)
 
 // ---- shared light/dark classes ----
@@ -298,6 +325,41 @@ const infoBox = 'bg-slate-50/60 dark:bg-white/5 p-3.5 sm:p-4 rounded-xl border b
 const infoLabel = 'text-slate-400 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider mb-1'
 
 const canManage = computed(() => ['admin', 'librarian'].includes(authStore.role))
+
+// CAT2: who may write / delete reviews comes from the API (only members who borrowed this book)
+const reviewAccess = computed(() => store.currentBook?.review_access || { is_member: false, can_review: false, member_id: null })
+const isMine = (r) => !!reviewAccess.value.member_id && Number(r.member_id) === Number(reviewAccess.value.member_id)
+const myReview = computed(() => store.reviews.find((r) => isMine(r)) || null)
+
+// Pre-fill the form with the member's own review so submitting edits it (one review per member)
+watch(myReview, (r) => {
+  if (r) {
+    myRating.value = r.rating
+    myComment.value = r.comment || ''
+  }
+}, { immediate: true })
+
+function reviewErrorText(result) {
+  if (result.code === 'NOT_BORROWED') return t('catalog.detail.reviewNeedBorrow')
+  if (result.code === 'NOT_OWNER') return t('catalog.detail.notOwner')
+  return result.message
+}
+
+async function handleDeleteReview(r) {
+  deleting.value = true
+  const result = await store.deleteReview(r.id)
+  deleting.value = false
+  confirmDeleteId.value = null
+  deleteSuccess.value = result.success
+  deleteMessage.value = result.success ? t('catalog.detail.reviewDeleted') : reviewErrorText(result)
+  if (result.success) {
+    if (isMine(r)) {
+      myRating.value = 0
+      myComment.value = ''
+    }
+    store.fetchBook(route.params.id)
+  }
+}
 
 function openManage(copy) {
   selectedCopy.value = copy
@@ -322,11 +384,9 @@ async function handleAddCopies() {
 async function handleSubmitReview() {
   const result = await store.submitReview(route.params.id, { rating: myRating.value, comment: myComment.value })
   reviewSuccess.value = result.success
-  reviewMessage.value = result.message
+  reviewMessage.value = result.success ? t('catalog.detail.reviewSaved') : reviewErrorText(result)
   if (result.success) {
     store.fetchBook(route.params.id)
-    myComment.value = ''
-    myRating.value = 0
   }
 }
 

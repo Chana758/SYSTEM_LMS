@@ -58,6 +58,7 @@ export const ENDPOINTS = {
     ADD_COPIES: (id) => `/books/${id}/add-copies`,
     POPULAR: '/books/popular',
     REVIEWS: (id) => `/books/${id}/reviews`,
+    REVIEW_DELETE: (reviewId) => `/books/reviews/${reviewId}`,
   },
   BOOK_COPIES: {
     UPDATE: (id) => `/book-copies/${id}`,
