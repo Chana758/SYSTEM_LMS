@@ -6,6 +6,8 @@
     sm+    : 3-card grid.
   -->
   <div v-if="store.currentMember" class="space-y-5 sm:space-y-6 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-12">
+    <!-- 05/12: confirm e-mail / visit the desk once before borrowing -->
+    <AccountStepsCard />
     <!-- HEADER -->
     <div class="flex items-center justify-between">
       <div>
@@ -92,9 +94,11 @@
       <div class="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-6 md:p-8 shadow-2xs">
         <AccountSettings />
       </div>
-      <div class="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-6 md:p-8 shadow-2xs">
+      <!-- PIN only matters where the membership type may use the self-checkout kiosk -->
+      <div v-if="canSelfCheckout" class="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-6 md:p-8 shadow-2xs">
         <SelfCheckoutPin />
       </div>
+      <p v-else-if="authStore.user?.access" class="text-xs text-slate-500 dark:text-slate-400 px-1">🏛️ {{ t('auth.borrowCheck.deskOnly') }}</p>
       <div class="bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-6 md:p-8 shadow-2xs">
         <LogoutAllCard />
       </div>
@@ -121,9 +125,14 @@ import AccountSettings from '@/features/settings/components/AccountSettings.vue'
 import LogoutAllCard from '@/features/settings/components/LogoutAllCard.vue'
 import DepositCard from '../components/DepositCard.vue'
 import SelfCheckoutPin from '../components/SelfCheckoutPin.vue'
+import AccountStepsCard from '../components/AccountStepsCard.vue'
+import { useAuthStore } from '@/features/auth/store/authStore'
 
 const { t } = useI18n()
 const store = useMemberStore()
+const authStore = useAuthStore()
+// Older sessions have no "access" yet: keep showing the PIN card until /auth/me refreshes it
+const canSelfCheckout = computed(() => authStore.user?.access ? authStore.user.access.self_checkout : true)
 
 // Class names are written out in full so Tailwind can detect them.
 // NOTE: chip labels now go through t() with an English fallback.

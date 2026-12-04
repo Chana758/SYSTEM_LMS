@@ -21,10 +21,13 @@
           <!-- #7: what is already done, so staff can approve the ready ones first -->
           <div class="flex flex-wrap gap-1.5 mt-1.5">
             <span v-if="m.membership_type === 'external'" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300">{{ t('auth.pending.saysExternal') }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black"
+              :class="m.user?.email_verified_at ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'">
+              ✉️ {{ m.user?.email_verified_at ? t('auth.pending.emailOk') : t('auth.pending.emailNotYet') }}
+            </span>
             <span v-if="m.deposit_status === 'paid'" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">✓ {{ t('auth.pending.depositPaid') }}</span>
             <button v-if="m.has_id_document" type="button" @click="viewId(m)"
               class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300 cursor-pointer hover:underline">🪪 {{ t('auth.pending.viewId') }}</button>
-            <span v-else class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300">{{ t('auth.pending.noId') }}</span>
           </div>
         </div>
 
@@ -41,7 +44,7 @@
         </label>
 
         <div class="flex gap-2">
-          <button type="button" :disabled="busyId === m.id" @click="approve(m)"
+          <button type="button" :disabled="busyId === m.id || !form[m.id].id_checked" @click="approve(m)"
             class="flex-1 lg:flex-none px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold disabled:opacity-50 cursor-pointer">
             {{ t('auth.pending.approve') }}
           </button>
@@ -60,6 +63,12 @@
             {{ t('fines.deposit.paidCashNow') }}
           </label>
         </div>
+
+        <!-- The desk confirms it really saw the ID card / letter (saved with the staff name) -->
+        <label class="lg:col-span-4 inline-flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+          <input v-model="form[m.id].id_checked" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          {{ t('auth.pending.idChecked') }}
+        </label>
 
         <p v-if="rowErrors[m.id]" class="lg:col-span-4 text-xs font-semibold text-red-600">{{ rowErrors[m.id] }}</p>
       </div>
@@ -129,6 +138,7 @@ async function load() {
         membership_type: m.membership_type || props.membershipTypes[0]?.code || 'student',
         student_id: m.student_id || '',
         deposit_paid_cash: false,
+        id_checked: false,
       }
     })
   } finally {
@@ -140,7 +150,7 @@ async function approve(m) {
   busyId.value = m.id
   rowErrors[m.id] = ''
   try {
-    const payload = { membership_type: form[m.id].membership_type, deposit_paid_cash: form[m.id].deposit_paid_cash }
+    const payload = { membership_type: form[m.id].membership_type, deposit_paid_cash: form[m.id].deposit_paid_cash, id_checked: form[m.id].id_checked }
     if (form[m.id].student_id.trim()) payload.student_id = form[m.id].student_id.trim()
     const { data } = await memberAccountService.approve(m.id, payload)
     toast.success(data.message)

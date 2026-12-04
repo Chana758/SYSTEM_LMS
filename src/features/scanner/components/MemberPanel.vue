@@ -39,6 +39,16 @@
           <p class="text-xs text-slate-500 dark:text-slate-400">
             {{ member.membership_no }}<span v-if="member.class_name"> · {{ member.class_name }}</span><span v-if="member.membership_type"> · {{ member.membership_type }}</span>
           </p>
+          <!-- 05/12: who this is, so the desk never has to guess -->
+          <div class="flex flex-wrap gap-1 mt-1">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black"
+              :class="member.external ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'">
+              {{ member.external ? '🟣 ' + t('scanner.desk.external') : '🟢 ' + t('scanner.desk.school') }}
+            </span>
+            <span v-if="member.has_school_card" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">{{ t('members.origin.schoolCard') }}</span>
+            <span v-if="member.needs_check" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">{{ t('scanner.desk.notChecked') }}</span>
+            <span v-if="member.external && member.deposit_status === 'paid'" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">✓ {{ t('scanner.desk.depositPaid') }}</span>
+          </div>
         </div>
         <button type="button" @click="$emit('clear')" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white underline cursor-pointer">{{ t('scanner.desk.change') }}</button>
       </div>
@@ -59,6 +69,32 @@
       </div>
 
       <p v-if="refusal" class="text-sm font-bold text-rose-700 dark:text-rose-200 bg-white/70 dark:bg-rose-500/10 rounded-xl px-3 py-2">{{ refusal.message }}</p>
+
+      <!-- 05/12: first borrow of someone who signed up themselves: check once, right here -->
+      <div v-if="member.needs_check" class="rounded-xl border border-violet-300 dark:border-violet-400/30 bg-white dark:bg-slate-900 p-3 space-y-2.5">
+        <p class="text-xs font-black text-violet-800 dark:text-violet-200">{{ t('scanner.desk.checkTitle') }}</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ member.email }}<span v-if="member.phone"> · {{ member.phone }}</span></p>
+        <label class="block">
+          <span class="block text-[11px] font-bold text-slate-500 mb-1">{{ t('auth.pending.type') }}</span>
+          <select v-model="check.type" class="w-full h-10 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 text-sm">
+            <option v-for="mt in types" :key="mt.code" :value="mt.code">{{ mt.label }}{{ mt.deposit_amount ? ' · ' + formatMoney(mt.deposit_amount) : '' }}</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+          <input v-model="check.id" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          {{ t('auth.pending.idChecked') }}
+        </label>
+        <label v-if="depositOf(check.type) > 0 && member.deposit_status !== 'paid'" class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+          <input v-model="check.cash" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          {{ t('scanner.desk.depositCash', { amount: formatMoney(depositOf(check.type)) }) }}
+        </label>
+        <p v-if="depositOf(check.type) > 0 && member.deposit_status !== 'paid' && !check.cash" class="text-[11px] text-amber-700 dark:text-amber-300">{{ t('scanner.desk.depositLater') }}</p>
+        <button type="button" :disabled="!check.id || check.busy" @click="confirmCheck"
+          class="w-full h-10 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black disabled:opacity-50 cursor-pointer">
+          {{ check.busy ? '…' : t('scanner.desk.checkNow') }}
+        </button>
+        <p v-if="check.error" class="text-[11px] font-bold text-rose-600">{{ check.error }}</p>
+      </div>
       <p v-else class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">{{ t('scanner.desk.step2', { n: remaining }) }}</p>
 
       <details v-if="current.length" class="text-xs text-slate-600 dark:text-slate-300">
@@ -75,7 +111,9 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, reactive, watch } from 'vue'
+import apiClient from '@/api/axios'
+import { memberAccountService } from '@/features/members/services/memberAccountService'
 import { useI18n } from 'vue-i18n'
 import { IdentificationIcon } from '@heroicons/vue/24/outline'
 import { scannerService } from '../services'
@@ -93,6 +131,42 @@ const loans = computed(() => props.data?.loans || {})
 const current = computed(() => props.data?.current || [])
 const refusal = computed(() => loans.value.refusal || null)
 const remaining = computed(() => Math.max(0, (loans.value.max_books || 0) - (loans.value.active_loans || 0)))
+
+// ---- One-time desk check (self sign-ups) ----
+const types = ref([])
+const check = reactive({ type: 'external', id: false, cash: false, busy: false, error: '' })
+const depositOf = (code) => Number(types.value.find((mt) => mt.code === code)?.deposit_amount || 0)
+
+watch(member, async (m) => {
+  Object.assign(check, { id: false, cash: false, busy: false, error: '', type: m?.membership_type || 'external' })
+  if (m?.needs_check && !types.value.length) {
+    try {
+      const { data } = await apiClient.get('/membership-types', { params: { per_page: 50 } })
+      types.value = (data.data ?? data).filter((mt) => mt.is_active !== false)
+    } catch {
+      types.value = [{ code: m.membership_type, label: m.membership_type, deposit_amount: 0 }]
+    }
+  }
+}, { immediate: true })
+
+async function confirmCheck() {
+  check.busy = true
+  check.error = ''
+  try {
+    await memberAccountService.approve(member.value.id, {
+      membership_type: check.type,
+      id_checked: check.id,
+      deposit_paid_cash: check.cash,
+    })
+    // Reload the member: the refusal disappears and borrowing can start
+    emit('lookup', member.value.membership_no)
+  } catch (e) {
+    const d = e.response?.data
+    check.error = (d?.errors && Object.values(d.errors)[0]?.[0]) || d?.message || 'Error'
+  } finally {
+    check.busy = false
+  }
+}
 
 const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
 const isLate = (c) => c.status === 'overdue' || new Date(c.due_date) < new Date()

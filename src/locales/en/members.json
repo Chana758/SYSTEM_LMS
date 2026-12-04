@@ -133,7 +133,7 @@
     "mismatch": "The two PINs are different"
   },
   "activate": {
-    "button": "Activate ▸",
+    "button": "App not set up ▸",
     "tip": "Click to activate and create a temporary password",
     "confirm": "Activate {name}? A temporary password will be created.",
     "done": "{name} activated",
@@ -173,5 +173,15 @@
     "test": "Send me a test message",
     "nothingToSend": "Nothing set up to send to yet",
     "linkedOk": "Telegram connected ✅"
+  },
+  "borrowCheck": {
+    "all": "Any borrowing right",
+    "unverified": "Not checked yet",
+    "verified": "Can borrow",
+    "external": "External",
+    "school": "School",
+    "canBorrow": "Can borrow ✓",
+    "notYet": "Not checked",
+    "verify": "Check"
   }
 }

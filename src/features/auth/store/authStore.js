@@ -14,6 +14,8 @@ export const useAuthStore = defineStore('auth', {
     errors: {},
     // A1/A3: e.g. "waiting for approval" or "membership expired" (user can still browse)
     accountNotice: JSON.parse(localStorage.getItem('account_notice')) || null,
+    // 05/12: result of sending the e-mail code (debug_code only when the server does not e-mail)
+    emailCodeInfo: null,
   }),
 
   getters: {
@@ -33,6 +35,7 @@ export const useAuthStore = defineStore('auth', {
       try {
         const { data } = await authService.register(payload)
         this._setSession(data.user, data.access_token, data.account_notice)
+        this.emailCodeInfo = data.email_code || null
         return true
       } catch (error) {
         this._handleError(error)

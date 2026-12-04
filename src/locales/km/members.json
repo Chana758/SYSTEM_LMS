@@ -133,7 +133,7 @@
     "mismatch": "PIN ទាំងពីរមិនដូចគ្នា"
   },
   "activate": {
-    "button": "Activate ▸",
+    "button": "មិនទាន់បើក App ▸",
     "tip": "ចុចដើម្បី Activate ហើយបង្កើតពាក្យសម្ងាត់បណ្តោះអាសន្ន",
     "confirm": "Activate គណនី {name}? ប្រព័ន្ធនឹងបង្កើតពាក្យសម្ងាត់បណ្តោះអាសន្នមួយ។",
     "done": "បាន Activate {name}",
@@ -173,5 +173,15 @@
     "test": "ផ្ញើសារតេស្តមកខ្ញុំ",
     "nothingToSend": "មិនទាន់មានផ្លូវណាសម្រាប់ផ្ញើទេ",
     "linkedOk": "បានភ្ជាប់ Telegram ✅"
+  },
+  "borrowCheck": {
+    "all": "សិទ្ធិខ្ចីទាំងអស់",
+    "unverified": "មិនទាន់បញ្ជាក់ការខ្ចី",
+    "verified": "ខ្ចីបាន",
+    "external": "ខាងក្រៅ",
+    "school": "សាលា",
+    "canBorrow": "ខ្ចីបាន ✓",
+    "notYet": "មិនទាន់បញ្ជាក់",
+    "verify": "បញ្ជាក់"
   }
 }

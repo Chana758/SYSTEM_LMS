@@ -98,22 +98,15 @@
           </div>
         </template>
 
-        <!-- STEP 2: Pending approval -->
+        <!-- STEP 2: confirm the e-mail (opens the door), then what borrowing needs -->
         <template v-else>
-          <div class="text-center py-4">
-            <div class="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center mx-auto mb-4 shadow-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-amber-600" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-              </svg>
+          <div class="py-2 space-y-5">
+            <div class="text-center">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto mb-3 shadow-sm text-2xl">🎉</div>
+              <h1 class="text-2xl font-black text-slate-900 mb-1">{{ $t('auth.registrationReceived') }}</h1>
+              <p class="text-[12px] text-slate-500 leading-relaxed">{{ $t('auth.registrationNextSteps') }}</p>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 mb-2">{{ $t('auth.registrationReceived') }}</h1>
-            <p class="text-[12px] text-slate-500 leading-relaxed mb-6" v-html="$t('auth.registrationMessage')"></p>
-
-            <!-- #6/#7: from outside: pay the deposit by KHQR now, so staff can approve at once -->
-            <div class="text-left mb-6 rounded-2xl border border-slate-200 p-4 empty:hidden">
-              <DepositCard />
-            </div>
-
+            <AccountStepsCard />
             <button @click="finishAndEnter"
               class="w-full h-12 bg-[#17664b] hover:bg-emerald-800 text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all shadow-md active:scale-[0.99] cursor-pointer">
               {{ $t('auth.continueToApp') }}
@@ -132,7 +125,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import RegisterForm from '../components/RegisterForm.vue'
-import DepositCard from '@/features/members/components/DepositCard.vue'
+import AccountStepsCard from '@/features/members/components/AccountStepsCard.vue'
 import { useAuthStore } from '../store/authStore'
 import { useBrandingStore } from '@/stores/brandingStore'
 import defaultLogo from '@/assets/images/logoh6.jpg'
@@ -154,6 +147,7 @@ function finishAndEnter() {
   if (authStore.accountNotice) {
     toast.info(authStore.accountNotice.message, { timeout: 8000 })
   }
-  router.push({ name: 'book-list' })
+  // The digital card is what opens the door
+  router.push({ name: 'my-card' })
 }
 </script>

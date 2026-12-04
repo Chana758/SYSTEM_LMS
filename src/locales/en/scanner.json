@@ -204,6 +204,14 @@
     "quickReturn": "Quick return",
     "quickReturnHint": "Every scanned book is returned at once (good condition). Turn off for damaged or lost books.",
     "returnedList": "Returned ({n})",
-    "returnedLate": "Late · fine added"
+    "returnedLate": "Late · fine added",
+    "external": "External",
+    "school": "From this school",
+    "notChecked": "Not checked yet",
+    "depositPaid": "Deposit paid",
+    "checkTitle": "First borrow: check the ID once",
+    "depositCash": "Took the {amount} deposit in cash now",
+    "depositLater": "Without the deposit they still cannot borrow (they can pay by KHQR in the app).",
+    "checkNow": "Check now"
   }
 }

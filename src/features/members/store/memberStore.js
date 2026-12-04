@@ -28,6 +28,7 @@ export const useMemberStore = defineStore('member', () => {
     status: '',
     membership_type: '',
     source: '',
+    borrow: '',
   })
 
   // ---- Actions ----
@@ -45,6 +46,7 @@ export const useMemberStore = defineStore('member', () => {
         status: filters.status || undefined,
         membership_type: filters.membership_type || undefined,
         source: filters.source || undefined,
+        borrow: filters.borrow || undefined,
       })
       members.value = data.data
       pagination.current_page = data.current_page

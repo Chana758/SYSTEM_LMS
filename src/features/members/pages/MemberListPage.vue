@@ -144,6 +144,16 @@
           <option value="register">{{ t('members.origin.register') }}</option>
           <option value="staff">{{ t('members.origin.staff') }}</option>
         </select>
+        <!-- 05/12: self sign-ups still waiting for the desk check -->
+        <select
+          v-model="store.filters.borrow"
+          @change="store.fetchList(1)"
+          class="min-w-0 border border-slate-300 dark:border-white/15 rounded-xl px-3 sm:px-4 py-3 sm:py-2.5 text-sm sm:text-xs font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 focus:outline-emerald-600 shadow-2xs cursor-pointer"
+        >
+          <option value="">{{ t('members.borrowCheck.all') }}</option>
+          <option value="unverified">{{ t('members.borrowCheck.unverified') }}</option>
+          <option value="verified">{{ t('members.borrowCheck.verified') }}</option>
+        </select>
       </div>
     </div>
 
@@ -300,7 +310,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   MagnifyingGlassIcon, UsersIcon, CheckCircleIcon,
@@ -323,6 +334,12 @@ const showCreateModal = ref(false)
 // Telegram/bell links can open a tab directly: /members?tab=pending
 const tab = ref(['list', 'pending', 'import'].includes(String(new URLSearchParams(window.location.search).get('tab'))) ? new URLSearchParams(window.location.search).get('tab') : 'list')
 const pendingCount = ref(0)
+// "Check ▸" chips link here with ?tab=pending while the page is already open
+const route = useRoute()
+watch(() => route.query.tab, (v) => {
+  if (['list', 'pending', 'import'].includes(String(v))) tab.value = String(v)
+})
+
 const tabs = computed(() => [
   { key: 'list', label: t('members.pageTitle') },
   { key: 'pending', label: t('auth.pending.tab') },

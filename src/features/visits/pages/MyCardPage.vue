@@ -1,6 +1,7 @@
 <template>
   <!-- B4.2 / B9.2 (Sam): digital library card. The QR changes every minute so a screenshot stops working. -->
   <div class="max-w-md mx-auto p-4 sm:p-6 space-y-5">
+    <AccountStepsCard />
     <div class="rounded-3xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white p-6 shadow-lg">
       <div class="flex items-center gap-4">
         <img v-if="card?.avatar" :src="card.avatar" alt="" class="w-14 h-14 rounded-2xl object-cover bg-white/20" />
@@ -45,6 +46,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import QrcodeVue from 'qrcode.vue'
+import AccountStepsCard from '@/features/members/components/AccountStepsCard.vue'
 import { visitService } from '../services/visitService'
 
 const { t } = useI18n()
