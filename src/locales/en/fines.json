@@ -265,6 +265,10 @@
     "recent": "Recent",
     "match": "Matches",
     "receivedUsd": "Received in $",
-    "changeUsd": "Change given in $"
+    "changeUsd": "Change given in $",
+    "khqrTitle": "KHQR today (into the bank accounts, not the drawer)",
+    "khqrKhr": "៛ account · {n} payments",
+    "khqrUsd": "$ account · {n} payments",
+    "khqrHint": "Check it against the bank app history. It is not part of the drawer count below."
   }
 }

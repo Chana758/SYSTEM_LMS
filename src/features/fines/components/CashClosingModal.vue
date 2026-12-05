@@ -29,6 +29,14 @@
           <p class="flex justify-between text-sm"><span class="font-bold">{{ t('fines.closing.expected') }} $</span><b class="text-slate-900 dark:text-white">{{ formatIn(info.expected_usd, 'USD') }}</b></p>
         </div>
 
+        <!-- KHQR: goes straight to the bank accounts (៛ account / $ account), never into the drawer -->
+        <div v-if="info.khqr" class="rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-400/20 p-4 text-xs space-y-1.5">
+          <p class="font-black text-sky-900 dark:text-sky-100">🏦 {{ t('fines.closing.khqrTitle') }}</p>
+          <p class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">{{ t('fines.closing.khqrKhr', { n: info.khqr.khr.count }) }}</span><b>{{ formatIn(info.khqr.khr.total, 'KHR') }}</b></p>
+          <p class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">{{ t('fines.closing.khqrUsd', { n: info.khqr.usd.count }) }}</span><b>{{ formatIn(info.khqr.usd.total, 'USD') }}</b></p>
+          <p class="text-[11px] text-sky-800/80 dark:text-sky-200/80">{{ t('fines.closing.khqrHint') }}</p>
+        </div>
+
         <!-- Already closed: read only -->
         <div v-if="info.closing" class="rounded-2xl border-2 p-4 text-xs space-y-1.5" :class="hasDiff(info.closing) ? 'border-rose-300 dark:border-rose-400/30' : 'border-emerald-300 dark:border-emerald-400/30'">
           <p class="font-black text-slate-900 dark:text-white">{{ t('fines.closing.done') }}</p>
