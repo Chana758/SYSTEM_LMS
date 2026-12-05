@@ -10,15 +10,16 @@
     </span>
     <!-- 05/12: signed up themselves → may they borrow yet? (entering needs nothing) -->
     <template v-if="member.source === 'register'">
-      <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold"
-        :class="member.membership_type === 'external' ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'">
-        {{ member.membership_type === 'external' ? '🟣 ' + t('members.borrowCheck.external') : '🟢 ' + t('members.borrowCheck.school') }}
-        · {{ member.borrow_verified_at ? t('members.borrowCheck.canBorrow') : t('members.borrowCheck.notYet') }}
+      <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200">
+        {{ member.membership_type === 'external' ? t('members.borrowCheck.external') : t('members.borrowCheck.school') }}
       </span>
-      <router-link v-if="!member.borrow_verified_at" :to="{ name: 'member-list', query: { tab: 'pending' } }"
-        class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-violet-600 text-white hover:bg-violet-700">
-        {{ t('members.borrowCheck.verify') }} ▸
-      </router-link>
+      <!-- Reading needs nothing; this only says what borrowing needs. Nothing for staff to do until they come to borrow. -->
+      <span v-if="member.borrow_verified_at" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+        {{ t('members.borrowCheck.canBorrow') }}
+      </span>
+      <span v-else class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200 dark:bg-transparent dark:text-slate-400 dark:border-white/10">
+        📖 {{ t('members.borrowCheck.notYet') }}
+      </span>
     </template>
     <!-- Not activated yet: one click activates it and shows a one-time password -->
     <QuickActivate v-if="member.user?.status === 'inactive'" :member="member" />

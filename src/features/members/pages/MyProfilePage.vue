@@ -132,7 +132,11 @@ const { t } = useI18n()
 const store = useMemberStore()
 const authStore = useAuthStore()
 // Older sessions have no "access" yet: keep showing the PIN card until /auth/me refreshes it
-const canSelfCheckout = computed(() => authStore.user?.access ? authStore.user.access.self_checkout : true)
+// The PIN is only for self-checkout, which needs borrowing to be allowed first
+const canSelfCheckout = computed(() => {
+  const a = authStore.user?.access
+  return a ? a.self_checkout && a.borrow_verified : true
+})
 
 // Class names are written out in full so Tailwind can detect them.
 // NOTE: chip labels now go through t() with an English fallback.

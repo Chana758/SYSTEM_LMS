@@ -180,12 +180,12 @@
   },
   "borrowCheck": {
     "all": "Any borrowing right",
-    "unverified": "Not checked yet",
+    "unverified": "Desk visit to borrow",
     "verified": "Can borrow",
     "external": "External",
     "school": "School",
     "canBorrow": "Can borrow ✓",
-    "notYet": "Not checked",
+    "notYet": "Can read · desk visit to borrow",
     "verify": "Check"
   }
 }

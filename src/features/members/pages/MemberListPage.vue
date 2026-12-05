@@ -95,7 +95,8 @@
           : 'bg-white dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-slate-700/50'"
       >
         {{ tb.label }}
-        <span v-if="tb.key === 'pending' && pendingCount" class="ml-1.5 inline-flex min-w-5 h-5 px-1.5 items-center justify-center rounded-full bg-amber-400 text-slate-900 text-[10px] font-black">{{ pendingCount }}</span>
+        <!-- No red/amber count: these people are not waiting; they are checked when they come to borrow -->
+        <span v-if="tb.key === 'pending' && pendingCount" class="ml-1.5 text-[10px] font-semibold opacity-60">({{ pendingCount }})</span>
       </button>
     </div>
 
