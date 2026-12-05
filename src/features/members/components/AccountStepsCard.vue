@@ -31,15 +31,35 @@
       <p v-if="debugCode" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">{{ t('auth.emailCode.debug') }}: <b>{{ debugCode }}</b></p>
     </div>
 
-    <!-- One line: can come in · can borrow (or what borrowing needs) -->
-    <div class="rounded-2xl border px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold"
-      :class="access.borrow_verified ? 'border-emerald-200 dark:border-emerald-400/25 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-900 dark:text-emerald-100' : 'border-violet-200 dark:border-violet-400/25 bg-violet-50 dark:bg-violet-500/10 text-violet-900 dark:text-violet-100'">
-      <span>✅ {{ onCardPage ? t('auth.status.canEnter') : t('auth.status.canEnterOpenCard') }}</span>
-      <router-link v-if="!onCardPage" :to="{ name: 'my-card' }"
-        class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🪪 {{ t('auth.status.openCard') }} ▸</router-link>
-      <span class="opacity-40">·</span>
-      <span v-if="access.borrow_verified">📚 {{ t('auth.status.canBorrow', { n: access.max_books }) }}</span>
-      <span v-else class="font-semibold">📚 {{ access.external ? t('auth.status.borrowExternal') : t('auth.status.borrowSchool') }}</span>
+    <!-- Two clear rows: 1) the door (always open after sign-up)  2) borrowing (open, or what it needs) -->
+    <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/60 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3">
+        <span class="shrink-0 w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 flex items-center justify-center text-lg">🚪</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-black text-slate-900 dark:text-white">{{ t('auth.status.enterTitle') }}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ onCardPage ? t('auth.status.enterSubCard') : t('auth.status.enterSubOther') }}</p>
+        </div>
+        <router-link v-if="!onCardPage" :to="{ name: 'my-card' }"
+          class="shrink-0 inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">
+          {{ t('auth.status.openCard') }} ›
+        </router-link>
+        <span v-else class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center">✓</span>
+      </div>
+
+      <div class="flex items-center gap-3 px-4 py-3">
+        <span class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-lg"
+          :class="access.borrow_verified ? 'bg-emerald-100 dark:bg-emerald-500/15' : 'bg-amber-100 dark:bg-amber-500/15'">📚</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-black text-slate-900 dark:text-white">
+            {{ access.borrow_verified ? t('auth.status.borrowOkTitle', { n: access.max_books }) : t('auth.status.borrowNeedTitle') }}
+          </p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {{ access.borrow_verified ? t('auth.status.borrowOkSub') : access.external ? t('auth.status.borrowExternal') : t('auth.status.borrowSchool') }}
+          </p>
+        </div>
+        <span v-if="access.borrow_verified" class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center">✓</span>
+        <span v-else class="shrink-0 px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 text-[11px] font-bold whitespace-nowrap">{{ t('auth.status.atDesk') }}</span>
+      </div>
     </div>
   </div>
 </template>

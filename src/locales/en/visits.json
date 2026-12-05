@@ -53,7 +53,8 @@
     "hint": "Show this QR at the door scanner or the desk. It changes every minute, so a screenshot will not work.",
     "validUntil": "Member until {date}",
     "myVisits": "My library visits",
-    "back": "Back"
+    "back": "Back",
+    "pageTitle": "My card"
   },
   "page": {
     "title": "Library visits",
