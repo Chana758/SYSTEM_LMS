@@ -94,6 +94,13 @@
           </router-link>
         </div>
 
+        <!-- B6.5: browse books without an account -->
+        <div class="text-center -mt-1">
+          <router-link :to="{ name: 'public-catalog' }" class="inline-block py-1 text-[12px] font-bold text-[#17664b] hover:underline">
+            📚 {{ $t('catalog.public.browseLink') }}
+          </router-link>
+        </div>
+
         <!-- Register Link (hidden when online registration is turned off, B3.1) -->
         <div v-if="authConfig.registration_enabled" class="text-center pt-1 md:pt-2">
           <p class="text-[12px] font-semibold text-slate-500">

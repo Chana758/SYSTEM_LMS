@@ -29,4 +29,10 @@ export default [
       },
     ],
   },
+  {
+    // B6.5 public catalogue — no login
+    path: '/catalog',
+    name: 'public-catalog',
+    component: () => import('@/features/catalog/pages/PublicCatalogPage.vue'),
+  },
 ]
