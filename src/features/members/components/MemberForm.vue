@@ -32,26 +32,41 @@
     <div v-if="!isEdit" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
         <label :for="id('password')" :class="labelCls">{{ t('members.form.password') }}</label>
+        <div class="relative">
         <input
           :id="id('password')"
           v-model="form.password"
-          type="password"
+          :type="showPw ? 'text' : 'password'"
           autocomplete="new-password"
-          :class="[inputCls, errs.password ? errBorder : '']"
+          :class="[inputCls, 'pr-11', errs.password ? errBorder : '']"
         />
+          <button type="button" @click="showPw = !showPw" :aria-label="showPw ? t('members.form.hidePassword') : t('members.form.showPassword')"
+            class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+            <EyeSlashIcon v-if="showPw" class="w-5 h-5" /><EyeIcon v-else class="w-5 h-5" />
+          </button>
+        </div>
         <p v-if="errs.password" class="text-rose-500 text-xs font-semibold mt-1">{{ errs.password }}</p>
       </div>
 
       <div>
         <label :for="id('password_confirmation')" :class="labelCls">{{ t('members.form.confirmPassword') }}</label>
+        <div class="relative">
         <input
           :id="id('password_confirmation')"
           v-model="form.password_confirmation"
-          type="password"
+          :type="showPw ? 'text' : 'password'"
           autocomplete="new-password"
-          :class="[inputCls, errs.password_confirmation ? errBorder : '']"
+          :class="[inputCls, 'pr-11', errs.password_confirmation ? errBorder : '']"
         />
+          <button type="button" @click="showPw = !showPw" :aria-label="showPw ? t('members.form.hidePassword') : t('members.form.showPassword')"
+            class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+            <EyeSlashIcon v-if="showPw" class="w-5 h-5" /><EyeIcon v-else class="w-5 h-5" />
+          </button>
+        </div>
         <p v-if="errs.password_confirmation" class="text-rose-500 text-xs font-semibold mt-1">{{ errs.password_confirmation }}</p>
+      </div>
+      <div class="sm:col-span-2 mt-1">
+        <PasswordRules :password="form.password" :confirm="form.password_confirmation" />
       </div>
     </div>
 
@@ -129,15 +144,16 @@
 
       <div>
         <label :for="id('limit')" :class="labelCls">{{ t('members.form.maxBorrowLimit') }}</label>
+        <!-- 05/12: follows the membership type (set in Settings → Membership types), not typed by hand -->
         <input
           :id="id('limit')"
-          v-model.number="form.max_borrow_limit"
+          :value="typeLimit"
           type="number"
-          inputmode="numeric"
-          min="1"
-          max="20"
-          :class="[inputCls, errs.max_borrow_limit ? errBorder : '']"
+          readonly
+          tabindex="-1"
+          :class="[inputCls, 'bg-slate-100 dark:bg-slate-800 cursor-not-allowed']"
         />
+        <p class="text-[11px] text-slate-400 mt-1">{{ t('members.form.limitFromType', { n: typeLimit }) }}</p>
         <p v-if="errs.max_borrow_limit" class="text-rose-500 text-xs font-semibold mt-1">{{ errs.max_borrow_limit }}</p>
       </div>
     </div>
@@ -189,6 +205,8 @@
 
 <script setup>
 import { reactive, watch, ref, computed, onMounted } from 'vue'
+import { EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline'
+import PasswordRules from '@/features/auth/components/PasswordRules.vue'
 import { useI18n } from 'vue-i18n'
 import { membershipTypeService } from '../services/membershipTypeService'
 
@@ -250,6 +268,15 @@ const membershipTypes = ref([
   { code: 'external', label: t('members.typeExternal') },
 ])
 const loadingTypes = ref(false)
+const showPw = ref(false)
+
+// Loan limit of the chosen membership type (teacher 3, student 2, external 1 by default)
+const FALLBACK_LIMIT = { teacher: 3, student: 2, external: 1 }
+const typeLimit = computed(() => {
+  const type = membershipTypes.value.find((mt) => mt.code === form.membership_type)
+  return Number(type?.max_books ?? FALLBACK_LIMIT[form.membership_type] ?? 2)
+})
+watch(typeLimit, (n) => { form.max_borrow_limit = n }, { immediate: true })
 
 async function loadMembershipTypes() {
   loadingTypes.value = true

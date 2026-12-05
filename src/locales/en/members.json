@@ -56,7 +56,10 @@
     "className": "Class",
     "dateOfBirth": "Date of birth",
     "hasSchoolCard": "Holds the university student card",
-    "hasSchoolCardHint": "Its QR (student ID) works at the kiosk and desk, so no library card is needed. Needs a student ID."
+    "hasSchoolCardHint": "Its QR (student ID) works at the kiosk and desk, so no library card is needed. Needs a student ID.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "limitFromType": "Set by the membership type ({n} books). Change it in Settings → Membership types."
   },
   "detail": {
     "backToMembers": "Back to Members",
