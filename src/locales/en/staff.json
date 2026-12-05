@@ -78,5 +78,26 @@
     "department": "Department",
     "shift": "Shift",
     "hired": "Hired"
+  },
+  "invite": {
+    "title": "Invite new staff",
+    "subtitle": "Type a name → get a link/QR → send it by Telegram or let them scan. They set their own e-mail and password. One use, 48 hours.",
+    "name": "Staff name",
+    "namePlaceholder": "e.g. Sok Dara",
+    "position": "Position (optional)",
+    "positionPlaceholder": "e.g. Desk librarian",
+    "create": "Create invite link",
+    "readyFor": "Link for {name} is ready",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "done": "Done",
+    "onceOnly": "This link is shown only once — copy it or let them scan now.",
+    "until": "until {date}",
+    "cancel": "Cancel link",
+    "state": {
+      "pending": "Waiting",
+      "used": "Used",
+      "expired": "Expired"
+    }
   }
 }

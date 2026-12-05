@@ -1,5 +1,6 @@
 <template>
   <div class="space-y-4 sm:space-y-6 pb-12">
+    <StaffInvites />
     <!-- ============ HEADER SECTION ============ -->
     <div class="bg-white dark:bg-slate-800/50 rounded-3xl border border-slate-300 dark:border-white/10 p-4 sm:p-6 md:p-8 shadow-sm space-y-5 sm:space-y-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 sm:pb-6 border-b border-slate-200 dark:border-white/10">
@@ -304,6 +305,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import { useStaffStore } from '../store/staffStore'
 import LibrarianForm from '../components/LibrarianForm.vue'
+import StaffInvites from '../components/StaffInvites.vue'
 
 const router = useRouter()
 const store = useStaffStore()

@@ -217,7 +217,9 @@
     "self_checkout_start": "ខ្ចីដោយខ្លួនឯង",
     "self_checkout_pin_locked": "PIN ចាក់សោ",
     "staff_activate": "បុគ្គលិក Activate",
-    "staff_reset": "បុគ្គលិកកំណត់ Login ឡើងវិញ"
+    "staff_reset": "បុគ្គលិកកំណត់ Login ឡើងវិញ",
+    "staff_verify": "បុគ្គលិកបញ្ជាក់ការខ្ចី",
+    "staff_invite_accepted": "បុគ្គលិកថ្មី (តំណអញ្ជើញ)"
   },
   "mine": {
     "title": "សកម្មភាព Login ថ្មីៗ",

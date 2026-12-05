@@ -33,7 +33,7 @@
           <p class="flex justify-between"><span>{{ t('fines.deposit.deducted') }}</span><b>− {{ formatMoney(d.refund_preview.deducted) }}</b></p>
           <p class="flex justify-between text-sm"><span class="font-bold">{{ t('fines.deposit.refundAmount') }}</span><b class="text-emerald-700 dark:text-emerald-300">{{ formatMoney(d.refund_preview.refund) }}</b></p>
         </div>
-        <button type="button" :disabled="busy" @click="confirmRefund" :class="btnLight">{{ t('fines.deposit.refund') }}</button>
+        <button v-if="isAdmin" type="button" :disabled="busy" @click="confirmRefund" :class="btnLight">{{ t('fines.deposit.refund') }}</button>
       </div>
 
       <!-- refunded -->
@@ -51,6 +51,9 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useAuthStore } from '@/features/auth/store/authStore'
+// 05/12: giving the deposit back = money out → admin only
+const isAdmin = useAuthStore().role === 'admin'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
 import PayKhqrModal from '@/features/fines/components/PayKhqrModal.vue'

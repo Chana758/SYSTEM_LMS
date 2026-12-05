@@ -217,7 +217,9 @@
     "self_checkout_start": "Self-checkout",
     "self_checkout_pin_locked": "PIN locked",
     "staff_activate": "Activated by staff",
-    "staff_reset": "Login reset by staff"
+    "staff_reset": "Login reset by staff",
+    "staff_verify": "Borrowing checked by staff",
+    "staff_invite_accepted": "New staff (invite link)"
   },
   "mine": {
     "title": "Recent sign-ins",

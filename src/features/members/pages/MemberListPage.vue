@@ -217,7 +217,7 @@
                   <router-link :to="{ name: 'member-detail', params: { id: m.id } }" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer">
                     {{ t('members.view') }}
                   </router-link>
-                  <button @click="handleDelete(m)" class="text-rose-500 dark:text-rose-400 font-bold hover:underline cursor-pointer">
+                  <button v-if="isAdmin" @click="handleDelete(m)" class="text-rose-500 dark:text-rose-400 font-bold hover:underline cursor-pointer">
                     {{ t('members.deleteAction') }}
                   </button>
                 </td>
@@ -257,6 +257,7 @@
               {{ t('members.view') }}
             </router-link>
             <button
+              v-if="isAdmin"
               @click="handleDelete(m)"
               class="h-10 inline-flex items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200/60 dark:border-rose-500/20 active:scale-[0.98] transition cursor-pointer"
             >
@@ -324,6 +325,7 @@ import {
   NoSymbolIcon, ExclamationTriangleIcon,
 } from '@heroicons/vue/24/outline'
 import { useMemberStore } from '../store/memberStore'
+import { useAuthStore } from '@/features/auth/store/authStore'
 import { membershipTypeService } from '../services/membershipTypeService'
 import MemberForm from '../components/MemberForm.vue'
 import MembershipBadge from '../components/MembershipBadge.vue'
@@ -341,6 +343,8 @@ const showCreateModal = ref(false)
 const tab = ref(['list', 'pending', 'import'].includes(String(new URLSearchParams(window.location.search).get('tab'))) ? new URLSearchParams(window.location.search).get('tab') : 'list')
 const pendingCount = ref(0)
 // "Check ▸" chips link here with ?tab=pending while the page is already open
+// 05/12: deleting a member is admin only
+const isAdmin = useAuthStore().role === 'admin'
 const route = useRoute()
 watch(() => route.query.tab, (v) => {
   if (['list', 'pending', 'import'].includes(String(v))) tab.value = String(v)

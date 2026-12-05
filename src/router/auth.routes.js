@@ -6,6 +6,13 @@ export default [
     meta: { middleware: 'guest' },
   },
   {
+    // 05/12: a new librarian opens the admin's one-time invite link
+    path: '/staff-invite/:token',
+    name: 'staff-invite',
+    component: () => import('@/features/auth/pages/StaffInvitePage.vue'),
+    meta: { middleware: 'guest' },
+  },
+  {
     path: '/register',
     name: 'register',
     component: () => import('@/features/auth/pages/RegisterPage.vue'),

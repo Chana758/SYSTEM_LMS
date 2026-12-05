@@ -98,6 +98,7 @@
               <span>{{ t('common.edit') }}</span>
             </button>
             <button
+              v-if="isAdmin"
               type="button"
               class="h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200/60 dark:border-rose-500/20 active:scale-[0.98] transition cursor-pointer"
               @click="$emit('delete', book)"
@@ -199,6 +200,7 @@
                       <PencilSquareIcon class="w-4 h-4" />
                     </button>
                     <button
+                      v-if="isAdmin"
                       type="button"
                       class="p-1.5 text-slate-400 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-700/50 rounded-lg transition"
                       :title="t('common.delete')"
@@ -222,6 +224,9 @@ import { useI18n } from 'vue-i18n'
 import { PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { coverUrl } from '@/utils/coverUrl'
 import { useBookStatus } from '../composables/useBookStatus'
+import { useAuthStore } from '@/features/auth/store/authStore'
+// 05/12: deleting a book is admin only (cannot be undone)
+const isAdmin = useAuthStore().role === 'admin'
 
 defineProps({
   books: { type: Array, required: true },
