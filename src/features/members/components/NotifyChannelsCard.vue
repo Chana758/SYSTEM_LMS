@@ -6,8 +6,8 @@
       <p class="text-sm text-gray-400 dark:text-slate-400">{{ t('members.notify.subtitle') }}</p>
     </div>
 
-    <!-- Telegram -->
-    <div class="rounded-2xl border border-slate-200 dark:border-white/10 p-4 space-y-3">
+    <!-- Telegram (05/12: staff only; members get reminders in the app bell) -->
+    <div v-if="status.for_me !== false" class="rounded-2xl border border-slate-200 dark:border-white/10 p-4 space-y-3">
       <div class="flex items-center gap-3">
         <span class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center shrink-0">
           <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M9.04 15.47 8.9 19.4c.4 0 .58-.17.79-.38l1.9-1.82 3.94 2.88c.72.4 1.24.19 1.43-.67l2.6-12.2c.25-1.08-.4-1.5-1.1-1.24L3.1 11.9c-1.05.41-1.03 1-.18 1.26l3.9 1.22 9.05-5.71c.43-.28.82-.12.5.16"/></svg>
