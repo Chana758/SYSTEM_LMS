@@ -50,6 +50,11 @@
               <button v-for="k in keys" :key="k" type="button" @click="press(k)" :disabled="k === '.' && cur === 'KHR'"
                 class="h-12 rounded-2xl border text-xl font-black active:scale-95 cursor-pointer disabled:opacity-30"
                 :class="OPS.includes(k) ? 'bg-amber-400/90 border-amber-400 text-slate-900' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-900 dark:text-white'">{{ k === 'back' ? '⌫' : k }}</button>
+              <!-- C clears, = works out the sum -->
+              <button type="button" @click="typed = ''"
+                class="h-12 rounded-2xl border border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/10 text-lg font-black text-rose-600 dark:text-rose-300 active:scale-95 cursor-pointer">C</button>
+              <button type="button" @click="equals" :disabled="!isSum"
+                class="col-span-3 h-12 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-2xl font-black active:scale-95 cursor-pointer disabled:opacity-40">=</button>
             </div>
             <p class="text-[11px] text-slate-400">{{ t('fines.counter.example') }}</p>
             <input v-model.trim="note" maxlength="25" :placeholder="t('fines.counter.note')"
@@ -173,6 +178,11 @@ function press(k) {
   if (typed.value.length > 40) return
   typed.value = typed.value.slice(0, typed.value.length - number.length) + nextNumber
   if (calc(typed.value) > (cur.value === 'USD' ? 2000 : 8000000)) typed.value = typed.value.slice(0, -1)
+}
+// "=": the sum becomes one amount (e.g. 100×15+500 → 2000)
+function equals() {
+  if (!isSum.value) return
+  typed.value = String(value.value)
 }
 function setCur(c) { cur.value = c; typed.value = '' }
 // Quick amount: starts a new sum, or fills in after an operator (e.g. "×" then 100)
