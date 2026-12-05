@@ -65,6 +65,7 @@
       />
     </div>
 
+    <PasswordRules :password="form.password" :confirm="form.password_confirmation" />
     <p
       v-if="errors.general"
       class="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"
@@ -90,6 +91,7 @@
 import { reactive } from 'vue'
 import { UserIcon, EnvelopeIcon, PhoneIcon, LockClosedIcon } from '@heroicons/vue/24/outline'
 import AuthField from './AuthField.vue'
+import PasswordRules from './PasswordRules.vue'
 
 defineProps({
   loading: { type: Boolean, default: false },

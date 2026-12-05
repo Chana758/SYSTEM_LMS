@@ -16,6 +16,7 @@
         <AuthField v-model="form.current_password" :label="$t('auth.forceChange.current')" type="password" autocomplete="current-password" :icon="LockClosedIcon" :error="authStore.errors.current_password" />
         <AuthField v-model="form.password" :label="$t('auth.forceChange.new')" type="password" autocomplete="new-password" :icon="LockClosedIcon" :error="authStore.errors.password || localError" />
         <AuthField v-model="form.password_confirmation" :label="$t('auth.forceChange.confirm')" type="password" autocomplete="new-password" :icon="LockClosedIcon" />
+        <PasswordRules :password="form.password" :confirm="form.password_confirmation" />
 
         <p v-if="authStore.errors.general" class="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
           {{ authStore.errors.general }}
@@ -35,6 +36,7 @@
 </template>
 
 <script setup>
+import PasswordRules from '../components/PasswordRules.vue'
 import { reactive, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

@@ -18,6 +18,7 @@
           <AuthField v-model="form.date_of_birth" :label="$t('auth.activate.dob')" type="date" :icon="CalendarDaysIcon" :error="errors.date_of_birth" />
           <AuthField v-model="form.password" :label="$t('auth.password')" type="password" autocomplete="new-password" :icon="LockClosedIcon" :error="errors.password" />
           <AuthField v-model="form.password_confirmation" :label="$t('auth.confirmPassword')" type="password" autocomplete="new-password" :icon="LockClosedIcon" :error="errors.password_confirmation" />
+          <PasswordRules :password="form.password" :confirm="form.password_confirmation" />
           <div class="grid grid-cols-2 gap-3">
             <AuthField v-model="form.pin" :label="$t('auth.activate.pin')" type="password" autocomplete="off" :icon="KeyIcon" :error="errors.pin" />
             <AuthField v-model="form.pin_confirmation" :label="$t('auth.activate.pinConfirm')" type="password" autocomplete="off" :icon="KeyIcon" :error="errors.pin_confirmation" />
@@ -54,6 +55,7 @@
 </template>
 
 <script setup>
+import PasswordRules, { passwordIsStrong } from '../components/PasswordRules.vue'
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { IdentificationIcon, CalendarDaysIcon, LockClosedIcon, KeyIcon, CheckCircleIcon } from '@heroicons/vue/24/outline'
@@ -77,7 +79,7 @@ function localCheck() {
   const e = {}
   if (!form.student_id.trim()) e.student_id = t('auth.validation.required', 'Required')
   if (!form.date_of_birth) e.date_of_birth = t('auth.validation.required', 'Required')
-  if (form.password.length < 8) e.password = t('auth.validation.passwordMin')
+  if (!passwordIsStrong(form.password)) e.password = t('auth.passwordRules.notStrong')
   if (form.password !== form.password_confirmation) e.password_confirmation = t('auth.validation.confirmMismatch')
   if (!/^\d{4}$/.test(form.pin)) e.pin = '0000-9999'
   if (form.pin !== form.pin_confirmation) e.pin_confirmation = '≠'
