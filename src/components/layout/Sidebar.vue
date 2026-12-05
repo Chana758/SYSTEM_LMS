@@ -121,6 +121,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import SidebarLink from './SidebarLink.vue'
 import { useAuthStore } from '@/features/auth/store/authStore'
+import { useNotificationStore } from '@/features/notifications/store/notificationStore'
 import { useBrandingStore } from '@/stores/brandingStore'
 import { isDemoHiddenPath } from '@/middleware/demo'
 import defaultLogo from '@/assets/images/logoh6.jpg' // fallback when no custom logo is set
@@ -133,6 +134,7 @@ defineEmits(['close'])
 
 const router = useRouter()
 const route = useRoute()
+const notificationStore = useNotificationStore() // same unread count as the bell
 const authStore = useAuthStore()
 const brandingStore = useBrandingStore()
 const { t } = useI18n()
@@ -174,7 +176,7 @@ const smartMenus = computed(() => [
 // Reports, notifications, backup and settings menu
 const systemMenus = computed(() => [
   { name: t('sidebar.menu.reports'),         path: '/reports',                 icon: ChartBarIcon,            color: 'blue',    permission: ['admin', 'librarian'] },
-  { name: t('sidebar.menu.notifications'),   path: '/notifications',           icon: BellIcon,                color: 'amber',   permission: ['admin', 'librarian'] },
+  { name: t('sidebar.menu.notifications'),   path: '/notifications',           icon: BellIcon,                color: 'amber',   permission: ['admin', 'librarian'], badge: notificationStore.unreadCount > 99 ? '99+' : notificationStore.unreadCount || null },
   { name: t('sidebar.menu.cardApprovals'),   path: '/settings/card-approvals', icon: QrCodeIcon,              color: 'violet',  permission: ['admin', 'librarian'] },
   { name: t('sidebar.menu.loginLogs'),       path: '/login-logs',              icon: ShieldCheckIcon,         color: 'rose',    permission: ['admin'] },
   { name: t('sidebar.menu.settings'),        path: '/settings',                icon: Cog6ToothIcon,           color: 'indigo',  permission: ['admin', 'librarian', 'member'] },
