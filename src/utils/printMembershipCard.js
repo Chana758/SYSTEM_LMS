@@ -33,19 +33,41 @@ function currentBrand() {
  * @param {Object} card  see cardFrontHtml() in membershipCardMarkup.js
  */
 export function printMembershipCard(card) {
-  if (!card?.qrDataUrl) return
+  printMembershipCards([card])
+}
+
+/**
+ * B10.3: many cards in one print window (4 front/back pairs per A4 page).
+ * @param {Object[]} cards
+ */
+export function printMembershipCards(cards, openedWindow = null) {
+  const list = (cards || []).filter((c) => c?.qrDataUrl)
+  if (!list.length) {
+    openedWindow?.close()
+    return
+  }
 
   const brand = currentBrand()
-  const data = { ...card, avatarUrl: card.avatarUrl ? absolute(card.avatarUrl) : null, idValue: String(card.idValue ?? '—') }
+  const items = list.map((card) => ({ ...card, avatarUrl: card.avatarUrl ? absolute(card.avatarUrl) : null, idValue: String(card.idValue ?? '—') }))
+  const title = items.length === 1 ? items[0].idValue : `${items.length} cards`
+  const pairs = items.map((data) => `
+    <div class="pair">
+      <span class="mark tl"></span><span class="mark tr"></span><span class="mark bl"></span><span class="mark br"></span>
+      <div class="fold"><span>បត់ · fold</span></div>
+      <div class="slot">${cardFrontHtml(data, brand)}</div>
+      <div class="slot">${cardBackHtml(data, brand)}</div>
+    </div>`).join('')
 
-  const win = window.open('', '_blank', 'width=900,height=700')
+  // a window opened earlier (in the click) avoids the pop-up blocker after slow work
+  const win = openedWindow && !openedWindow.closed ? openedWindow : window.open('', '_blank', 'width=900,height=700')
   if (!win) return
+  win.document.open()
 
   win.document.write(`<!DOCTYPE html>
 <html lang="km">
 <head>
   <meta charset="utf-8" />
-  <title>Library card · ${esc(data.idValue)}</title>
+  <title>Library card · ${esc(title)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -55,7 +77,8 @@ export function printMembershipCard(card) {
     body { margin: 0; background: #f1f5f9; font-family: 'Kantumruy Pro', system-ui, sans-serif; color: #334155; }
     .sheet { padding: 12mm; }
     .hint { font-size: 12px; margin: 0 0 8mm; line-height: 1.6; }
-    .pair { position: relative; display: inline-flex; gap: 0; padding: 6mm; }
+    .pair { position: relative; display: inline-flex; gap: 0; padding: 6mm; break-inside: avoid; page-break-inside: avoid; margin: 0 0 4mm; }
+    .pairs { display: flex; flex-direction: column; align-items: flex-start; }
     .slot { position: relative; }
     .fold { position: absolute; top: 2mm; bottom: 2mm; left: calc(6mm + 85.6mm); border-left: .3mm dashed #94a3b8; }
     .fold span { position: absolute; top: -4.5mm; left: -6mm; font-size: 8px; color: #64748b; white-space: nowrap; }
@@ -78,12 +101,7 @@ export function printMembershipCard(card) {
       បោះពុម្ពទំហំ <b>100% (Actual size)</b> កុំជ្រើស "Fit to page"។ កាត់តាមសញ្ញាជ្រុង បត់ពាក់កណ្ដាលតាមបន្ទាត់ចុច រួចស្រោបប្លាស្ទិក (Laminate)។<br/>
       Print at 100% (actual size). Cut on the corner marks, fold on the dashed line, then laminate.
     </p>
-    <div class="pair">
-      <span class="mark tl"></span><span class="mark tr"></span><span class="mark bl"></span><span class="mark br"></span>
-      <div class="fold"><span>បត់ · fold</span></div>
-      <div class="slot">${cardFrontHtml(data, brand)}</div>
-      <div class="slot">${cardBackHtml(data, brand)}</div>
-    </div>
+    <div class="pairs">${pairs}</div>
   </div>
   <script>
     (function () {

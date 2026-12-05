@@ -60,6 +60,24 @@
           />
         </div>
 
+        <!-- B10.3: issue + print many cards at once -->
+        <div v-if="users.length" class="px-4 sm:px-6 py-2.5 border-b border-gray-100 dark:border-white/10 flex items-center gap-3 flex-wrap text-xs">
+          <label class="inline-flex items-center gap-2 font-semibold text-gray-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 accent-emerald-600 cursor-pointer" :checked="allOnPage" @change="toggleAll" />
+            {{ t('settings.cardApprovals.batch.selectPage') }}
+          </label>
+          <span v-if="selected.length" class="text-gray-500 dark:text-slate-400">{{ t('settings.cardApprovals.batch.selected', { n: selected.length }) }}</span>
+          <button
+            v-if="selected.length"
+            type="button"
+            :disabled="batchBusy"
+            @click="handleBatchPrint"
+            class="ml-auto inline-flex items-center gap-1.5 px-3.5 h-9 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:text-slate-900 text-white rounded-lg font-bold cursor-pointer disabled:opacity-60"
+          >
+            🖨️ {{ batchBusy ? t('settings.cardApprovals.batch.working', { done: batchDone, n: selected.length }) : t('settings.cardApprovals.batch.print', { n: selected.length }) }}
+          </button>
+        </div>
+
         <div class="flex-1 min-h-[240px] sm:min-h-[320px]">
           <div v-if="loading" class="flex flex-col items-center justify-center h-52 text-gray-400 dark:text-slate-500">
             <svg class="w-8 h-8 animate-spin text-emerald-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -82,6 +100,7 @@
             <ul class="md:hidden divide-y divide-gray-100 dark:divide-white/5">
               <li v-for="user in users" :key="user.id" class="p-4 space-y-3">
                 <div class="flex items-center gap-3 min-w-0">
+                  <input type="checkbox" class="w-4 h-4 accent-emerald-600 cursor-pointer flex-shrink-0" :checked="selected.includes(user.id)" @change="toggleOne(user.id)" />
                   <img
                     v-if="buildAvatarUrl(user)"
                     :src="buildAvatarUrl(user)"
@@ -125,7 +144,8 @@
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-gray-50/80 dark:bg-slate-900/40 border-b border-gray-100 dark:border-white/10 text-[11px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
-                    <th class="py-3 px-6">{{ t('settings.cardApprovals.userDetails') }}</th>
+                    <th class="py-3 pl-6 pr-0 w-8"></th>
+                    <th class="py-3 px-4">{{ t('settings.cardApprovals.userDetails') }}</th>
                     <th class="py-3 px-4">{{ t('settings.cardApprovals.role') }}</th>
                     <th class="py-3 px-4">{{ t('settings.cardApprovals.identifier') }}</th>
                     <th class="py-3 px-6 text-right">{{ t('settings.cardApprovals.action') }}</th>
@@ -133,7 +153,10 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-white/5 text-xs">
                   <tr v-for="user in users" :key="user.id" class="hover:bg-gray-50/60 dark:hover:bg-white/5 transition-colors">
-                    <td class="py-3.5 px-6">
+                    <td class="py-3.5 pl-6 pr-0">
+                      <input type="checkbox" class="w-4 h-4 accent-emerald-600 cursor-pointer" :checked="selected.includes(user.id)" @change="toggleOne(user.id)" />
+                    </td>
+                    <td class="py-3.5 px-4">
                       <div class="flex items-center gap-3">
                         <img
                           v-if="buildAvatarUrl(user)"
@@ -245,12 +268,12 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import QRCode from 'qrcode'
 import { useToast } from 'vue-toastification'
 import { authService } from '@/features/auth/services/authService'
 import MembershipCardDesign from '@/features/settings/components/MembershipCardDesign.vue'
-import { printMembershipCard } from '@/utils/printMembershipCard'
+import { printMembershipCard, printMembershipCards } from '@/utils/printMembershipCard'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -301,6 +324,7 @@ async function loadPending(toPage = page.value) {
   try {
     const { data } = await authService.getPendingCards({ page: toPage, search: search.value || undefined, filter: filter.value })
     users.value = data.data
+    selected.value = []
     page.value = data.current_page || 1
     lastPage.value = data.last_page || 1
     total.value = data.total ?? data.data.length
@@ -311,15 +335,12 @@ async function loadPending(toPage = page.value) {
   }
 }
 
-async function handleIssue(user) {
-  if (issuingId.value) return // prevent double-issuing while a request is running
-  issuingId.value = user.id
-  try {
-    const { data } = await authService.generateQrTokenFor(user.id)
-    const qrDataUrl = await QRCode.toDataURL(data.qr_token, { width: 300, margin: 1 })
-
-    const isLibrarian = user.role?.name === 'librarian'
-    issuedCard.value = {
+/** Issue a QR for one person and build the card data (shared by one-by-one and batch). */
+async function buildCard(user) {
+  const { data } = await authService.generateQrTokenFor(user.id)
+  const qrDataUrl = await QRCode.toDataURL(data.qr_token, { width: 300, margin: 1 })
+  const isLibrarian = user.role?.name === 'librarian'
+  return {
       qrDataUrl,
       name: user.name,
       nameEn: user.member?.name_en || '',
@@ -333,9 +354,17 @@ async function handleIssue(user) {
         ? user.librarian?.department || ''
         : (user.member?.membership_type ? `${user.member.membership_type} membership` : ''),
       expiresAt: data.expires_at,
-    }
+  }
+}
+
+async function handleIssue(user) {
+  if (issuingId.value) return // prevent double-issuing while a request is running
+  issuingId.value = user.id
+  try {
+    issuedCard.value = await buildCard(user)
 
     users.value = users.value.filter((u) => u.id !== user.id)
+    selected.value = selected.value.filter((id) => id !== user.id)
     total.value = Math.max(0, total.value - 1)
 
     // On phones the preview sits below the list: bring it into view
@@ -349,6 +378,53 @@ async function handleIssue(user) {
   } finally {
     issuingId.value = null
   }
+}
+
+/* ---- B10.3 batch: tick people → issue all → one print window ---- */
+const selected = ref([])
+const batchBusy = ref(false)
+const batchDone = ref(0)
+const allOnPage = computed(() => users.value.length > 0 && users.value.every((u) => selected.value.includes(u.id)))
+function toggleOne(id) {
+  selected.value = selected.value.includes(id) ? selected.value.filter((x) => x !== id) : [...selected.value, id]
+}
+function toggleAll() {
+  const ids = users.value.map((u) => u.id)
+  selected.value = allOnPage.value
+    ? selected.value.filter((id) => !ids.includes(id))
+    : [...new Set([...selected.value, ...ids])]
+}
+async function handleBatchPrint() {
+  if (batchBusy.value) return
+  const people = users.value.filter((u) => selected.value.includes(u.id))
+  if (!people.length) return
+  // open the window now (inside the click) so the browser does not block it as a pop-up
+  const win = window.open('', '_blank', 'width=900,height=700')
+  win?.document.write('<p style="font-family:sans-serif;padding:24px">⏳ កំពុងរៀបចំកាត… / Preparing cards…</p>')
+  batchBusy.value = true
+  batchDone.value = 0
+  const cards = []
+  const failed = []
+  for (const u of people) {
+    try {
+      cards.push(await buildCard(u))
+    } catch {
+      failed.push(u.name)
+    }
+    batchDone.value++
+  }
+  batchBusy.value = false
+  if (cards.length) {
+    printMembershipCards(cards, win)
+    issuedCard.value = cards[cards.length - 1]
+    const done = new Set(people.filter((u) => !failed.includes(u.name)).map((u) => u.id))
+    users.value = users.value.filter((u) => !done.has(u.id))
+    total.value = Math.max(0, total.value - done.size)
+    selected.value = selected.value.filter((id) => !done.has(id))
+    toast.success(t('settings.cardApprovals.batch.done', { n: cards.length }))
+  }
+  else win?.close()
+  if (failed.length) toast.error(t('settings.cardApprovals.batch.failed', { names: failed.join(', ') }))
 }
 
 function handlePrint() {

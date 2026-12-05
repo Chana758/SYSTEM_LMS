@@ -243,6 +243,14 @@
       "need": "Needs a card",
       "school": "University card",
       "all": "All"
+    },
+    "batch": {
+      "selectPage": "Select all on this page",
+      "selected": "{n} selected",
+      "print": "Issue & print {n} cards",
+      "working": "Preparing {done}/{n}…",
+      "done": "{n} cards issued — print window opened",
+      "failed": "Could not issue: {names}"
     }
   },
   "qrCard": {
