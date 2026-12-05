@@ -1,14 +1,14 @@
 <template>
   <header
-    class="h-[calc(4rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] lg:h-[72px] lg:pt-0 pl-3.5 pr-2.5 sm:px-6 flex items-center gap-2 sm:gap-4 sticky top-0 z-20 w-full shadow-sm transition-colors duration-300
-           border-b-2 border-amber-400/70 dark:border-amber-400/70
-           bg-green-900 dark:bg-slate-900"
+    class="h-16 lg:h-[72px] pl-3.5 pr-2.5 sm:px-6 flex items-center gap-2 sm:gap-4 sticky top-0 z-20 w-full shadow-sm transition-colors duration-300
+           border-b border-slate-200 dark:border-white/10 sm:border-b-2 sm:border-amber-400/70 sm:dark:border-amber-400/70
+           bg-white dark:bg-slate-900 sm:bg-green-900 sm:dark:bg-slate-900"
   >
     <!-- Burger: hidden for members on phone/tablet (menu lives in the bottom nav) -->
     <button
       @click="$emit('toggle-sidebar')"
       class="w-9 h-9 sm:w-10 sm:h-10 items-center justify-center rounded-xl border transition flex-shrink-0 cursor-pointer
-             text-white bg-white/10 border-white/15 hover:bg-white/15
+             text-slate-600 bg-slate-100 border-slate-200 hover:bg-slate-200
              dark:text-white dark:bg-white/10 dark:border-white/20 dark:hover:bg-white/15
              sm:text-white sm:bg-white/10 sm:border-white/10 sm:hover:bg-amber-400/20
              sm:dark:border-white/10 sm:dark:hover:bg-amber-400/20"
@@ -30,11 +30,11 @@
         :src="avatarUrl"
         alt=""
         class="block w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover object-center
-               ring-2 ring-amber-400/80"
+               ring-1 ring-slate-200 dark:ring-white/15"
       />
       <div
         v-else
-        class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-400 text-green-950 dark:bg-amber-400 dark:text-green-950
+        class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white
                text-sm font-extrabold flex items-center justify-center"
       >
         {{ initials }}
@@ -52,7 +52,7 @@
       <button
         @click="toggleTheme"
         class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full sm:rounded-xl border active:scale-95 sm:active:scale-100 transition cursor-pointer flex-shrink-0
-               text-white bg-white/10 border-white/15 hover:bg-white/15
+               text-slate-600 bg-slate-100 border-slate-200 hover:bg-slate-200
                dark:text-white dark:bg-white/10 dark:border-white/20 dark:hover:bg-white/15
                sm:text-white sm:bg-white/10 sm:border-white/10 sm:hover:bg-amber-400/20 sm:hover:text-amber-300
                sm:dark:border-white/10 sm:dark:hover:bg-amber-400/20"
@@ -67,13 +67,13 @@
       <button
         @click="toggleLocale"
         class="sm:hidden h-9 pl-2.5 pr-3 flex items-center gap-1.5 rounded-full border text-[11px] font-bold active:scale-95 flex-shrink-0 cursor-pointer transition
-               text-white bg-white/10 border-white/15 hover:bg-white/15
+               text-slate-700 bg-slate-100 border-slate-200 hover:bg-slate-200
                dark:text-white dark:bg-white/10 dark:border-white/20 dark:hover:bg-white/15"
         :title="nextLanguage.label"
         :aria-label="nextLanguage.label"
       >
         <span class="text-base leading-none">{{ nextLanguage.flag }}</span>
-        <span class="tracking-wider uppercase text-amber-300">{{ nextLanguage.shortLabel }}</span>
+        <span class="tracking-wider uppercase text-green-800 dark:text-amber-300">{{ nextLanguage.shortLabel }}</span>
       </button>
 
       <!-- Language: both options on tablets/desktop -->
@@ -100,11 +100,11 @@
         type="button"
         @click="switchCurrency(currencyStore.isUsd ? 'KHR' : 'USD')"
         class="sm:hidden h-9 px-3 flex items-center gap-1 rounded-full border text-[11px] font-black active:scale-95 flex-shrink-0 cursor-pointer transition
-               text-white bg-white/10 border-white/15 hover:bg-white/15
+               text-slate-700 bg-slate-100 border-slate-200 hover:bg-slate-200
                dark:text-white dark:bg-white/10 dark:border-white/20 dark:hover:bg-white/15"
         :aria-label="t('common.header.currency')"
       >
-        <span class="text-base leading-none text-amber-300">{{ currencyStore.isUsd ? '៛' : '$' }}</span>
+        <span class="text-base leading-none text-green-800 dark:text-amber-300">{{ currencyStore.isUsd ? '៛' : '$' }}</span>
         <span class="tracking-wider">{{ currencyStore.isUsd ? 'KHR' : 'USD' }}</span>
       </button>
 

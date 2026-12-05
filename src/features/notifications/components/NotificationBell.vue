@@ -5,7 +5,7 @@
       @click.stop="toggle"
       class="relative w-9 h-9 flex items-center justify-center rounded-full sm:rounded-lg border
              active:scale-95 sm:active:scale-100 transition cursor-pointer
-             text-white bg-white/10 border-white/15 hover:bg-white/15
+             text-slate-600 bg-slate-100 border-slate-200 hover:bg-slate-200
              dark:text-white dark:bg-white/10 dark:border-white/20 dark:hover:bg-white/15
              sm:text-white sm:bg-transparent sm:border-transparent sm:hover:bg-white/15
              sm:dark:bg-transparent sm:dark:border-transparent sm:dark:hover:bg-white/15"
@@ -15,7 +15,7 @@
       <BellIcon class="w-[18px] h-[18px]" :class="store.unreadCount > 0 ? 'animate-[wiggle_1s_ease-in-out_1]' : ''" />
       <span
         v-if="store.unreadCount > 0"
-        class="absolute -top-0.5 -right-0.5 sm:top-[3px] sm:right-[3px] min-w-[15px] h-[15px] px-[3px] flex items-center justify-center bg-red-500 text-white text-[9px] font-bold rounded-full border-[1.5px] border-green-900 sm:border-green-700 dark:border-slate-900"
+        class="absolute -top-0.5 -right-0.5 sm:top-[3px] sm:right-[3px] min-w-[15px] h-[15px] px-[3px] flex items-center justify-center bg-red-500 text-white text-[9px] font-bold rounded-full border-[1.5px] border-white sm:border-green-700 dark:border-slate-900"
       >
         {{ store.unreadCount > 9 ? '9+' : store.unreadCount }}
       </span>
