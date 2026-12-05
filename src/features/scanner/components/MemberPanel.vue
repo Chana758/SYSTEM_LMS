@@ -70,7 +70,20 @@
         </div>
       </div>
 
-      <p v-if="refusal" class="text-sm font-bold text-rose-700 dark:text-rose-200 bg-white/70 dark:bg-rose-500/10 rounded-xl px-3 py-2">{{ refusal.message }}</p>
+      <!-- First borrow of a self sign-up: 1 check ID → 2 deposit (externals) → 3 scan books, all here -->
+      <ol v-if="showSteps" class="flex items-stretch gap-1.5">
+        <li v-for="(s, i) in steps" :key="s.key" class="flex-1 rounded-xl px-2 py-1.5 text-center text-[11px] font-black border"
+          :class="s.state === 'done' ? 'bg-emerald-600 border-emerald-600 text-white'
+            : s.state === 'now' ? 'bg-white dark:bg-slate-900 border-violet-500 text-violet-700 dark:text-violet-200 ring-2 ring-violet-500/30'
+            : 'bg-white/60 dark:bg-slate-900/40 border-slate-200 dark:border-white/10 text-slate-400'">
+          {{ s.state === 'done' ? '✓' : i + 1 }} {{ t('scanner.desk.flow.' + s.key) }}
+        </li>
+      </ol>
+      <p v-if="showSteps && allDone" class="rounded-xl bg-emerald-600 text-white text-sm font-black px-3 py-2.5 text-center">
+        🎉 {{ t('scanner.desk.flow.ready', { n: remaining }) }}
+      </p>
+
+      <p v-if="refusal && !(showSteps && member.deposit_status === 'unpaid')" class="text-sm font-bold text-rose-700 dark:text-rose-200 bg-white/70 dark:bg-rose-500/10 rounded-xl px-3 py-2">{{ refusal.message }}</p>
 
       <!-- 05/12: first borrow of someone who signed up themselves: check once, right here -->
       <div v-if="member.needs_check" class="rounded-xl border border-violet-300 dark:border-violet-400/30 bg-white dark:bg-slate-900 p-3 space-y-2.5">
@@ -98,10 +111,11 @@
         </button>
         <p v-if="check.error" class="text-[11px] font-bold text-rose-600">{{ check.error }}</p>
       </div>
-      <p v-else class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">{{ t('scanner.desk.step2', { n: remaining }) }}</p>
+      <p v-else-if="!showSteps" class="text-sm font-semibold text-emerald-800 dark:text-emerald-200">{{ t('scanner.desk.step2', { n: remaining }) }}</p>
 
       <!-- Deposit still owed (externals): cash with change, or the member scans a KHQR -->
-      <DepositAdminCard v-if="!member.needs_check && member.deposit_status === 'unpaid'" :member-id="member.id" @changed="reload" />
+      <DepositAdminCard v-if="!member.needs_check && member.deposit_status === 'unpaid'" :key="'dep-' + member.id" :member-id="member.id" @changed="reload"
+        :class="showSteps ? 'ring-2 ring-violet-500/40' : ''" />
 
       <!-- Unpaid fines: pay here, no need to open the Fines page -->
       <DeskFines :member-id="member.id" :total="Number(loans.unpaid_fines_khr || 0)" @changed="reload" />
@@ -151,6 +165,27 @@ watch(() => props.data?.member?.id, () => { avatarBroken.value = false })
 function reload() {
   if (member.value) emit('lookup', member.value.membership_no)
 }
+
+// ---- First-borrow flow: the steps stay on screen from the check until the books are scanned ----
+const flowFor = ref(null) // member id whose first-borrow flow is running
+watch(member, (m) => {
+  if (m && (m.needs_check || m.deposit_status === 'unpaid')) flowFor.value = m.id
+  else if (!m || m.id !== flowFor.value) flowFor.value = null
+}, { immediate: true })
+const showSteps = computed(() => !!member.value && flowFor.value === member.value.id)
+const needsDeposit = computed(() => member.value?.deposit_status === 'unpaid'
+  || (member.value?.needs_check && depositOf(check.type) > 0 && member.value?.deposit_status !== 'paid')
+  || (member.value?.external && member.value?.deposit_status === 'paid'))
+const steps = computed(() => {
+  const m = member.value
+  if (!m) return []
+  const list = [{ key: 'check', state: m.needs_check ? 'now' : 'done' }]
+  if (needsDeposit.value) list.push({ key: 'deposit', state: m.needs_check ? 'todo' : m.deposit_status === 'unpaid' ? 'now' : 'done' })
+  const before = list.every((s) => s.state === 'done')
+  list.push({ key: 'books', state: before ? 'now' : 'todo' })
+  return list
+})
+const allDone = computed(() => steps.value.length && steps.value.slice(0, -1).every((s) => s.state === 'done') && !refusal.value)
 
 // ---- One-time desk check (self sign-ups) ----
 const types = ref([])

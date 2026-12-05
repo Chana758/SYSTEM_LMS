@@ -13,7 +13,7 @@
     <p v-else-if="!rows.length" class="py-10 text-center text-sm text-slate-400">{{ t('auth.pending.empty') }}</p>
 
     <div v-else class="divide-y divide-slate-200 dark:divide-white/10">
-      <div v-for="m in rows" :key="m.id" class="py-4 grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-end">
+      <div v-for="m in rows" :key="m.id" class="py-4 grid gap-3 lg:grid-cols-[1fr_auto] lg:items-center">
         <div class="min-w-0">
           <p class="font-bold text-slate-900 dark:text-white truncate">{{ m.user?.name }}</p>
           <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ m.user?.email }} · {{ m.user?.phone || '—' }}</p>
@@ -31,46 +31,19 @@
           </div>
         </div>
 
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">{{ t('auth.pending.type') }}</span>
-          <select v-model="form[m.id].membership_type" :class="inputCls">
-            <option v-for="mt in membershipTypes" :key="mt.code" :value="mt.code">{{ mt.label }}</option>
-          </select>
-        </label>
-
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">{{ t('auth.pending.studentId') }}</span>
-          <input v-model="form[m.id].student_id" type="text" :class="inputCls" />
-        </label>
-
-        <div class="flex gap-2">
-          <button type="button" :disabled="busyId === m.id || !form[m.id].id_checked" @click="approve(m)"
-            class="flex-1 lg:flex-none px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold disabled:opacity-50 cursor-pointer">
-            {{ t('auth.pending.approve') }}
-          </button>
+        <!-- One place for the whole first borrow (ID → deposit → books): the borrow desk -->
+        <div class="flex gap-2 lg:justify-end">
+          <router-link :to="{ name: 'scanner', query: { member: m.membership_no } }"
+            class="flex-1 lg:flex-none text-center px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+            {{ t('auth.pending.goDesk') }} ▸
+          </router-link>
           <button type="button" :disabled="busyId === m.id" @click="reject(m)"
             class="flex-1 lg:flex-none px-4 py-2.5 rounded-xl border border-red-300 text-red-700 hover:bg-red-50 dark:border-red-400/30 dark:text-red-300 dark:hover:bg-red-500/10 text-xs font-bold disabled:opacity-50 cursor-pointer">
             {{ t('auth.pending.reject') }}
           </button>
         </div>
 
-        <!-- B6.2: this type needs a deposit before borrowing -->
-        <div v-if="depositFor(form[m.id].membership_type)" class="lg:col-span-4 flex flex-wrap items-center gap-3 text-xs rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/20 px-3 py-2">
-          <span v-if="m.deposit_status === 'paid'" class="font-semibold text-emerald-700 dark:text-emerald-300">✓ {{ t('auth.pending.depositPaidKhqr', { amount: formatMoney(m.deposit_amount) }) }}</span>
-          <span v-else class="font-semibold text-amber-800 dark:text-amber-200">{{ t('fines.deposit.approveNotice', { amount: formatMoney(depositFor(form[m.id].membership_type)) }) }}</span>
-          <label v-if="m.deposit_status !== 'paid'" class="inline-flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
-            <input v-model="form[m.id].deposit_paid_cash" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-            {{ t('fines.deposit.paidCashNow') }}
-          </label>
-        </div>
-
-        <!-- The desk confirms it really saw the ID card / letter (saved with the staff name) -->
-        <label class="lg:col-span-4 inline-flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
-          <input v-model="form[m.id].id_checked" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-          {{ t('auth.pending.idChecked') }}
-        </label>
-
-        <p v-if="rowErrors[m.id]" class="lg:col-span-4 text-xs font-semibold text-red-600">{{ rowErrors[m.id] }}</p>
+        <p v-if="rowErrors[m.id]" class="lg:col-span-2 text-xs font-semibold text-red-600">{{ rowErrors[m.id] }}</p>
       </div>
     </div>
 

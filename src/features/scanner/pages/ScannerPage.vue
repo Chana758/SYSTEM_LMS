@@ -140,7 +140,8 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import {
@@ -243,6 +244,17 @@ async function lookupMember(code) {
     return false
   }
 }
+
+// "Check & borrow ▸" on the members page opens /scanner?member=MEM-…: load that person at once
+const route = useRoute()
+const router = useRouter()
+onMounted(() => {
+  const code = String(route.query.member || '').trim()
+  if (!code) return
+  scanType.value = 'borrow'
+  lookupMember(code)
+  router.replace({ query: {} })
+})
 
 function nextMember() {
   deskMember.value = null

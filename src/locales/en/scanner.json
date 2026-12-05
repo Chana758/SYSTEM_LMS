@@ -216,6 +216,12 @@
     "depositNext": "After Check, a {amount} deposit box appears: take cash or let them scan a KHQR.",
     "accruing": "growing",
     "idNumber": "ID card / student card / letter number",
-    "idNumberPlaceholder": "e.g. 010452187 (kept as proof)"
+    "idNumberPlaceholder": "e.g. 010452187 (kept as proof)",
+    "flow": {
+      "check": "ID",
+      "deposit": "Deposit",
+      "books": "Scan books",
+      "ready": "All set! Scan the books they want ({n} allowed)"
+    }
   }
 }
