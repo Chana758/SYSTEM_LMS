@@ -82,6 +82,11 @@
             <option v-for="mt in types" :key="mt.code" :value="mt.code">{{ mt.label }}{{ mt.deposit_amount ? ' · ' + formatMoney(mt.deposit_amount) : '' }}</option>
           </select>
         </label>
+        <label class="block">
+          <span class="block text-[11px] font-bold text-slate-500 mb-1">{{ t('scanner.desk.idNumber') }}</span>
+          <input v-model.trim="check.idNo" maxlength="30" :placeholder="t('scanner.desk.idNumberPlaceholder')"
+            class="w-full h-10 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 text-sm" />
+        </label>
         <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
           <input v-model="check.id" type="checkbox" class="w-4 h-4 accent-emerald-600" />
           {{ t('auth.pending.idChecked') }}
@@ -149,11 +154,11 @@ function reload() {
 
 // ---- One-time desk check (self sign-ups) ----
 const types = ref([])
-const check = reactive({ type: 'external', id: false, cash: false, busy: false, error: '' })
+const check = reactive({ type: 'external', id: false, idNo: '', cash: false, busy: false, error: '' })
 const depositOf = (code) => Number(types.value.find((mt) => mt.code === code)?.deposit_amount || 0)
 
 watch(member, async (m) => {
-  Object.assign(check, { id: false, cash: false, busy: false, error: '', type: m?.membership_type || 'external' })
+  Object.assign(check, { id: false, idNo: '', cash: false, busy: false, error: '', type: m?.membership_type || 'external' })
   if (m?.needs_check && !types.value.length) {
     try {
       const { data } = await apiClient.get('/membership-types', { params: { per_page: 50 } })
@@ -171,6 +176,7 @@ async function confirmCheck() {
     await memberAccountService.approve(member.value.id, {
       membership_type: check.type,
       id_checked: check.id,
+      identity_card_no: check.idNo || undefined,
       deposit_paid_cash: false,
     })
     // Reload the member: the deposit box (externals) or "can borrow" appears

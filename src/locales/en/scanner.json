@@ -214,6 +214,8 @@
     "finesTitle": "Unpaid fines — pay them here",
     "pay": "Pay",
     "depositNext": "After Check, a {amount} deposit box appears: take cash or let them scan a KHQR.",
-    "accruing": "growing"
+    "accruing": "growing",
+    "idNumber": "ID card / student card / letter number",
+    "idNumberPlaceholder": "e.g. 010452187 (kept as proof)"
   }
 }
