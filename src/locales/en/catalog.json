@@ -187,6 +187,7 @@
     "scanPlaceholder": "Scan or type a barcode, then Enter…",
     "addExisting": "Add {n} copies",
     "barcodeField": "Barcode",
-    "barcodeFieldHint": "Change it if the book already carries a barcode sticker (e.g. from the old system)."
+    "barcodeFieldHint": "Change it if the book already carries a barcode sticker (e.g. from the old system).",
+    "back": "Back"
   }
 }

@@ -2,9 +2,16 @@
   <!-- 05/12: print barcode stickers for book copies (only the ones not printed yet, by default) -->
   <div class="space-y-5 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-12">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
+      <div class="flex items-center gap-3 min-w-0">
+      <!-- Back: to the book it came from, else the previous page / book list -->
+      <button type="button" @click="goBack" :aria-label="t('catalog.labels.back')"
+        class="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center flex-shrink-0 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 hover:text-slate-800 dark:hover:text-white shadow-2xs cursor-pointer">
+        ←
+      </button>
+      <div class="min-w-0">
         <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ t('catalog.labels.title') }}</h1>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ t('catalog.labels.subtitle') }}</p>
+      </div>
       </div>
       <span class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-black">
         {{ t('catalog.labels.unprintedCount', { n: unprintedTotal }) }}
@@ -84,7 +91,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
 import apiClient from '@/api/axios'
@@ -94,6 +101,13 @@ import { useBrandingStore } from '@/stores/brandingStore'
 const { t } = useI18n()
 const toast = useToast()
 const route = useRoute()
+const router = useRouter()
+
+function goBack() {
+  if (route.query.book_id) return router.push({ name: 'book-detail', params: { id: route.query.book_id } })
+  if (window.history.state?.back) return router.back()
+  router.push({ name: 'book-list' })
+}
 const branding = useBrandingStore()
 
 const card = 'bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs'
