@@ -308,7 +308,12 @@
     "note": "Note (e.g. Photocopy) — shown in the bank app (Latin letters)",
     "charge": "Make KHQR · {amount}",
     "recent": "Today",
-    "min": "At least 100៛ (about $0.03)"
+    "min": "At least 100៛ (about $0.03)",
+    "open": "Cashier",
+    "paid": "Received {amount}",
+    "change": "Change",
+    "next": "Next sale",
+    "back": "Back"
   },
   "rules": {
     "title": "Fine rules",

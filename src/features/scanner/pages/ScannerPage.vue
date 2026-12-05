@@ -16,6 +16,10 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" @click="cashier.open()"
+            class="inline-flex items-center gap-2 bg-white dark:bg-slate-800 border-2 border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-2xs cursor-pointer">
+            <span>🧮</span><span>{{ t('fines.counter.open') }}</span>
+          </button>
           <RouterLink
             to="/scanner/stocktake"
             class="inline-flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-2xs"
@@ -153,11 +157,13 @@ import BarcodeScanner from '../components/BarcodeScanner.vue'
 import CameraScanner from '../components/CameraScanner.vue'
 import ScanResultCard from '../components/ScanResultCard.vue'
 import MemberPanel from '../components/MemberPanel.vue'
+import { useCashierStore } from '@/features/fines/store/cashierStore'
 import BorrowBasket from '../components/BorrowBasket.vue'
 import { scannerService } from '../services'
 import { soundService } from '../services/soundService'
 
 const { t, te } = useI18n()
+const cashier = useCashierStore()
 
 const scanTypes = [
   { value: 'borrow', labelKey: 'scanner.typeBorrow', icon: ArrowsRightLeftIcon, activeBg: 'bg-emerald-700 dark:bg-emerald-600', accent: 'green' },

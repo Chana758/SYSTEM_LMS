@@ -9,7 +9,7 @@ export default [
       // B5.4 (Sam): every KHQR + cash payment
       { path: 'payments', name: 'fine-payments', component: () => import('@/features/fines/pages/PaymentHistoryPage.vue') },
       // 05/12: cashier (type any amount → KHQR)
-      { path: 'counter', name: 'fine-counter', component: () => import('@/features/fines/pages/CounterPage.vue') },
+      { path: 'counter', redirect: { path: '/fines', query: { cashier: '1' } } },
       { path: 'history', redirect: '/fines' },
       { path: 'report', redirect: '/reports/fine' },
       { path: ':id', name: 'fine-detail', component: () => import('@/features/fines/pages/FineDetailPage.vue') },

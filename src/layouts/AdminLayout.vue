@@ -40,6 +40,9 @@
 
     <!-- Bottom navigation: members on phones only -->
     <MobileBottomNav v-if="isMember" @more="drawerOpen = true" />
+
+    <!-- 05/12: cashier pop-up (opened from Fines, Scan, Payments) -->
+    <CashierModal v-if="cashier.isOpen && !isMember" />
   </div>
 </template>
 
@@ -49,9 +52,12 @@ import { useRoute } from 'vue-router'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Navbar from '@/components/layout/Navbar.vue'
 import MobileBottomNav from '@/components/layout/MobileBottomNav.vue'
+import CashierModal from '@/features/fines/components/CashierModal.vue'
+import { useCashierStore } from '@/features/fines/store/cashierStore'
 import { useAuthStore } from '@/features/auth/store/authStore'
 
 const route = useRoute()
+const cashier = useCashierStore()
 const authStore = useAuthStore()
 
 const isMember = computed(() => authStore.role === 'member')

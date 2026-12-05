@@ -117,7 +117,7 @@ import {
   CpuChipIcon, SparklesIcon, QrCodeIcon, BellIcon, CalendarDaysIcon,
   DocumentTextIcon, UserGroupIcon,
   ArrowRightOnRectangleIcon, ClockIcon, UserCircleIcon,
-  XMarkIcon, ReceiptPercentIcon, CalculatorIcon, IdentificationIcon, ArrowLeftEndOnRectangleIcon, ShieldCheckIcon,
+  XMarkIcon, ReceiptPercentIcon, IdentificationIcon, ArrowLeftEndOnRectangleIcon, ShieldCheckIcon,
 } from '@heroicons/vue/24/outline'
 import SidebarLink from './SidebarLink.vue'
 import { useAuthStore } from '@/features/auth/store/authStore'
@@ -160,7 +160,6 @@ const coreMenus = computed(() => [
 
   { name: t('sidebar.menu.fines'),          path: '/fines',           icon: BanknotesIcon,           color: 'orange',  permission: ['admin', 'librarian'] },
   { name: t('sidebar.menu.payments'),       path: '/fines/payments',  icon: ReceiptPercentIcon,           color: 'orange',  permission: ['admin', 'librarian'] },
-  { name: t('sidebar.menu.counter'),        path: '/fines/counter',   icon: CalculatorIcon,               color: 'emerald', permission: ['admin', 'librarian'] },
   { name: t('sidebar.menu.myFines'),        path: '/my-fines',        icon: BanknotesIcon,           color: 'orange',  permission: ['member'] },
   { name: t('sidebar.menu.myCard'),         path: '/my-card',         icon: IdentificationIcon,      color: 'emerald', permission: ['member'] },
   { name: t('sidebar.menu.visits'),         path: '/visits',          icon: ArrowLeftEndOnRectangleIcon, color: 'teal', permission: ['admin', 'librarian'] },
@@ -168,9 +167,9 @@ const coreMenus = computed(() => [
 
 // Digital library and AI tools menu
 const smartMenus = computed(() => [
-  { name: t('sidebar.menu.digitalLibrary'),  path: '/digital-library',   icon: DocumentTextIcon, color: 'teal',    permission: ['admin', 'librarian', 'member'] },
+  // { name: t('sidebar.menu.digitalLibrary'),  path: '/digital-library',   icon: DocumentTextIcon, color: 'teal',    permission: ['admin', 'librarian', 'member'] },
   { name: t('sidebar.menu.aiChatbot'),       path: '/chatbot',           icon: CpuChipIcon,      color: 'cyan',    permission: ['admin', 'librarian', 'member'] },
-  { name: t('sidebar.menu.recommendations'), path: '/ai-recommendation', icon: SparklesIcon,     color: 'amber',   permission: ['admin', 'librarian', 'member'] },
+  // { name: t('sidebar.menu.recommendations'), path: '/ai-recommendation', icon: SparklesIcon,     color: 'amber',   permission: ['admin', 'librarian', 'member'] },
   { name: t('sidebar.menu.scanner'),         path: '/scanner',           icon: QrCodeIcon,       color: 'indigo',  permission: ['admin', 'librarian'] },
 ])
 

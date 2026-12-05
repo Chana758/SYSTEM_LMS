@@ -12,6 +12,10 @@
         </div>
       </div>
       <div class="grid grid-cols-2 sm:flex sm:items-center gap-2.5">
+        <!-- 05/12: cashier pop-up -->
+        <button type="button" @click="cashier.open()"
+          class="border-2 border-emerald-600 bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-extrabold transition-colors shadow-2xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        ><span>🧮</span> {{ t('fines.counter.open') }}</button>
         <!-- Opens the Fine Report in the Reports module. -->
         <router-link
           to="/reports/fine"
@@ -112,6 +116,11 @@
 </template>
 
 <script setup>
+import { useCashierStore } from '../store/cashierStore'
+import { useRoute as useRouteForCashier } from 'vue-router'
+const cashier = useCashierStore()
+// old /fines/counter links open the pop-up
+if (useRouteForCashier().query.cashier) cashier.open()
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

@@ -15,6 +15,11 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+        <!-- 05/12: cashier pop-up -->
+        <button type="button" @click="cashier.open()"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl border-2 border-emerald-600 text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-800 text-[11px] font-extrabold cursor-pointer whitespace-nowrap">
+          🧮 {{ t('fines.counter.open') }}
+        </button>
         <!-- End-of-day cash close -->
         <button type="button" @click="showClosing = true"
           class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shadow-md cursor-pointer whitespace-nowrap">
@@ -250,6 +255,8 @@
 </template>
 
 <script setup>
+import { useCashierStore } from '../store/cashierStore'
+const cashier = useCashierStore()
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
