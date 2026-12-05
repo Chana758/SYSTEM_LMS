@@ -133,7 +133,8 @@ function renderChart() {
       yAxis: {
         type: 'value',
         axisLabel: {
-          formatter: '${value}',
+          // amounts are Riel: show them in the top-bar currency (was a "$" in front of Riel)
+          formatter: (v) => formatMoney(v),
           color: c.label,
           fontSize: 11,
           fontWeight: 600,
