@@ -4,8 +4,11 @@
   <Teleport to="body">
     <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4" @click.self="close">
       <div class="w-full sm:max-w-md max-h-[94dvh] overflow-y-auto bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-3 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:pb-5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-black text-slate-900 dark:text-white">🧮 {{ t('fines.counter.title') }}</h2>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-black text-slate-900 dark:text-white">🧮 {{ t('fines.counter.title') }}</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ t('fines.counter.what') }}</p>
+          </div>
           <button type="button" @click="close" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"><XMarkIcon class="w-5 h-5 text-slate-500" /></button>
         </div>
 
@@ -33,7 +36,8 @@
               </div>
               <button type="button" @click="typed = ''" class="px-2 text-xs font-bold text-white/60 hover:text-white cursor-pointer">C</button>
             </div>
-            <p class="mt-3 text-right text-4xl font-black tabular-nums tracking-tight break-all">{{ shown }}</p>
+            <p class="mt-3 text-right text-sm font-bold text-white/60 tabular-nums break-all min-h-5">{{ exprShown }}</p>
+            <p class="text-right text-4xl font-black tabular-nums tracking-tight break-all">{{ shown }}</p>
             <p class="text-right text-xs text-white/50 mt-1">≈ {{ other }}</p>
           </div>
 
@@ -42,10 +46,12 @@
               <button v-for="q in quick" :key="q.label" type="button" @click="setQuick(q)"
                 class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-xs font-black text-slate-700 dark:text-slate-200 cursor-pointer active:scale-95">{{ q.label }}</button>
             </div>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-4 gap-2">
               <button v-for="k in keys" :key="k" type="button" @click="press(k)" :disabled="k === '.' && cur === 'KHR'"
-                class="h-12 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xl font-black text-slate-900 dark:text-white active:scale-95 cursor-pointer disabled:opacity-30">{{ k === 'back' ? '⌫' : k }}</button>
+                class="h-12 rounded-2xl border text-xl font-black active:scale-95 cursor-pointer disabled:opacity-30"
+                :class="OPS.includes(k) ? 'bg-amber-400/90 border-amber-400 text-slate-900' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-900 dark:text-white'">{{ k === 'back' ? '⌫' : k }}</button>
             </div>
+            <p class="text-[11px] text-slate-400">{{ t('fines.counter.example') }}</p>
             <input v-model.trim="note" maxlength="25" :placeholder="t('fines.counter.note')"
               class="w-full h-10 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 text-sm outline-none focus:border-emerald-600" />
             <p v-if="hint" class="text-xs font-bold text-rose-600">{{ hint }}</p>
@@ -107,7 +113,9 @@ const change = ref({ khr: 0, usd: 0 })
 
 // Typing in $ is always possible (cash); KHQR then charges in a currency the bank account takes
 const curOptions = ['KHR', 'USD']
-const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back']
+// A real till: prices can be added and multiplied (e.g. 100 × 15 + 500)
+const OPS = ['+', '−', '×', '÷']
+const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '.', '0', 'back', '+']
 const quick = [
   { label: '100៛', cur: 'KHR', v: '100' },
   { label: '500៛', cur: 'KHR', v: '500' },
@@ -117,7 +125,33 @@ const quick = [
   { label: '$1', cur: 'USD', v: '1' },
 ]
 
-const value = computed(() => Number(typed.value) || 0)
+// Work out "100×15+500" with × ÷ before + − (no eval)
+function calc(text) {
+  const parts = text.match(/(\d+\.?\d*|[+−×÷])/g) || []
+  if (!parts.length) return 0
+  if (OPS.includes(parts[parts.length - 1])) parts.pop() // "100+" = 100 while typing
+  const terms = []
+  let op = '+'
+  let cur = null
+  for (const p of parts) {
+    if (OPS.includes(p)) {
+      if (p === '+' || p === '−') { terms.push(op === '−' ? -cur : cur); op = p; cur = null }
+      else cur = { v: cur, op: p }
+    } else {
+      const n = Number(p)
+      if (cur && typeof cur === 'object') cur = cur.op === '×' ? cur.v * n : (n ? cur.v / n : 0)
+      else cur = n
+    }
+  }
+  if (cur !== null && typeof cur !== 'object') terms.push(op === '−' ? -cur : cur)
+  return Math.max(0, terms.reduce((a, b) => a + (Number(b) || 0), 0))
+}
+const isSum = computed(() => /[+−×÷]/.test(typed.value))
+const exprShown = computed(() => (isSum.value ? typed.value.replace(/([+−×÷])/g, ' $1 ') + ' =' : ''))
+const value = computed(() => {
+  const v = calc(typed.value)
+  return cur.value === 'USD' ? Math.round(v * 100) / 100 : Math.round(v)
+})
 const amountKhr = computed(() => Math.round(cur.value === 'USD' ? value.value * currencyStore.rate : value.value))
 const shown = computed(() => formatIn(value.value, cur.value))
 const other = computed(() => (cur.value === 'USD' ? formatIn(amountKhr.value, 'KHR') : formatIn(value.value / currencyStore.rate, 'USD')))
@@ -125,15 +159,27 @@ const hint = computed(() => (typed.value && amountKhr.value < 100 ? t('fines.cou
 
 function press(k) {
   if (k === 'back') return (typed.value = typed.value.slice(0, -1))
-  if (k === '.' && (cur.value === 'KHR' || typed.value.includes('.'))) return
-  const next = (typed.value === '0' && k !== '.' ? '' : typed.value) + k
-  const dec = next.split('.')[1]
+  const last = typed.value.slice(-1)
+  const number = typed.value.split(/[+−×÷]/).pop() // the number being typed now
+  if (OPS.includes(k)) {
+    if (!typed.value) return
+    typed.value = OPS.includes(last) ? typed.value.slice(0, -1) + k : typed.value + k
+    return
+  }
+  if (k === '.' && (cur.value === 'KHR' || number.includes('.'))) return
+  const nextNumber = (number === '0' && k !== '.' ? '' : number) + k
+  const dec = nextNumber.split('.')[1]
   if (dec && dec.length > 2) return
-  if (Number(next) > (cur.value === 'USD' ? 2000 : 8000000)) return
-  typed.value = next
+  if (typed.value.length > 40) return
+  typed.value = typed.value.slice(0, typed.value.length - number.length) + nextNumber
+  if (calc(typed.value) > (cur.value === 'USD' ? 2000 : 8000000)) typed.value = typed.value.slice(0, -1)
 }
 function setCur(c) { cur.value = c; typed.value = '' }
-function setQuick(q) { cur.value = q.cur; typed.value = q.v }
+// Quick amount: starts a new sum, or fills in after an operator (e.g. "×" then 100)
+function setQuick(q) {
+  if (q.cur !== cur.value) { cur.value = q.cur; typed.value = q.v; return }
+  typed.value = OPS.includes(typed.value.slice(-1)) ? typed.value + q.v : q.v
+}
 
 async function takeCash() {
   busy.value = true

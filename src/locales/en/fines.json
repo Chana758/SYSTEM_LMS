@@ -313,7 +313,9 @@
     "paid": "Received {amount}",
     "change": "Change",
     "next": "Next sale",
-    "back": "Back"
+    "back": "Back",
+    "what": "For services (photocopy, printing…) that are not fines. Fines: press \"Record payment\" on the fine — the amount is automatic.",
+    "example": "e.g. 15 copies + 1 print: 100 × 15 + 500"
   },
   "rules": {
     "title": "Fine rules",
