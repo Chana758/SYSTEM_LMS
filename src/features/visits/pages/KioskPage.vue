@@ -48,10 +48,11 @@
 
         <!-- #8: people from outside can sign up on their phone while standing here -->
         <div v-if="device && device.mode !== 'exit'" class="flex items-center gap-4 rounded-3xl bg-white/10 border border-white/15 p-4 text-left max-w-md">
-          <div class="bg-white p-2 rounded-xl shrink-0"><QrcodeVue :value="registerUrl" :size="96" level="M" /></div>
+          <div class="bg-white p-2 rounded-xl shrink-0"><QrcodeVue :value="registerUrl" :size="128" level="M" /></div>
           <div>
             <p class="text-lg font-black">{{ t('visits.kiosk.joinTitle') }}</p>
             <p class="text-sm text-emerald-100/80 mt-1">{{ t('visits.kiosk.joinHint') }}</p>
+            <p class="text-xs text-emerald-100/50 mt-1 font-mono break-all">{{ registerHost }}</p>
           </div>
         </div>
       </section>
@@ -198,6 +199,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import CameraScanner from '@/features/scanner/components/CameraScanner.vue'
 import QrcodeVue from 'qrcode.vue'
+import { publicUrl } from '@/utils/publicUrl'
 import SelfCheckout from '../components/SelfCheckout.vue'
 import { coverUrl } from '@/utils/coverUrl'
 import { soundService } from '@/features/scanner/services/soundService'
@@ -218,7 +220,9 @@ const cameraOn = ref(false)
 const guestOpen = ref(false)
 const guestListOpen = ref(false)
 const selfOpen = ref(false)
-const registerUrl = `${window.location.origin}/register`
+// Must be an address the visitor's phone can open (not localhost)
+const registerUrl = publicUrl('/register')
+const registerHost = registerUrl.replace(/^https?:\/\//, '')
 const guests = ref([])
 const guest = ref({ name: '', phone: '', purpose: 'read' })
 const purposes = ['read', 'research', 'meeting', 'other']

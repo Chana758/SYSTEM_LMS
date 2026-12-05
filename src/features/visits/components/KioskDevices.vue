@@ -95,6 +95,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import QrcodeVue from 'qrcode.vue'
+import { publicUrl } from '@/utils/publicUrl'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
 import { visitService } from '../services/visitService'
@@ -136,7 +137,7 @@ async function save() {
 const pairing = ref(null)
 const nowMs = ref(Date.now())
 let tick = null
-const setupUrl = `${window.location.origin}/kiosk/setup`
+const setupUrl = publicUrl('/kiosk/setup') // the tablet must be able to open it
 const pairUrl = computed(() => (pairing.value ? `${setupUrl}?code=${pairing.value.code}` : setupUrl))
 const pairLeft = computed(() => (pairing.value ? Math.max(0, Math.round((pairing.value.expires - nowMs.value) / 1000)) : 0))
 

@@ -39,6 +39,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { publicBaseUrl } from '@/utils/publicUrl'
 import QRCode from 'qrcode'
 import { useBrandingStore } from '@/stores/brandingStore'
 
@@ -46,17 +47,8 @@ const { t } = useI18n()
 const router = useRouter()
 const branding = useBrandingStore()
 
-/* global __DEV_LAN_IP__ */
-// Phones cannot open "localhost": use VITE_PUBLIC_URL, else this laptop's Wi-Fi IP (dev), else this address.
-const isLocalhost = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
-const devLanIp = typeof __DEV_LAN_IP__ !== 'undefined' ? __DEV_LAN_IP__ : ''
-const defaultUrl = (
-  import.meta.env.VITE_PUBLIC_URL && !/localhost/.test(import.meta.env.VITE_PUBLIC_URL)
-    ? import.meta.env.VITE_PUBLIC_URL
-    : isLocalhost && devLanIp
-      ? `${window.location.protocol}//${devLanIp}${window.location.port ? `:${window.location.port}` : ''}`
-      : window.location.origin
-).replace(/\/$/, '')
+// Phones cannot open "localhost" (see utils/publicUrl)
+const defaultUrl = publicBaseUrl()
 
 const baseUrl = ref(localStorage.getItem('registerQr.base') || defaultUrl)
 const isLocal = computed(() => /localhost|127\.0\.0\.1/.test(baseUrl.value))
