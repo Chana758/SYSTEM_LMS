@@ -1,6 +1,7 @@
 <template>
-  <!-- 05/12 rules: (1) confirm the e-mail to open the door, (2) one desk check before borrowing -->
-  <div v-if="access && (access.needs_email_code || !access.borrow_verified)" class="space-y-3">
+  <!-- 05/12 "two rules": the QR opens the door at once; borrowing = school e-mail / one desk visit.
+       Shown as ONE status line (plus the school e-mail code box when it applies). -->
+  <div v-if="access" class="space-y-3">
     <!-- Step 1: e-mail code -->
     <div v-if="access.needs_email_code" class="rounded-2xl border border-amber-200 dark:border-amber-400/25 bg-amber-50 dark:bg-amber-500/10 p-4 space-y-3">
       <div class="flex items-start gap-3">
@@ -30,13 +31,13 @@
       <p v-if="debugCode" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">{{ t('auth.emailCode.debug') }}: <b>{{ debugCode }}</b></p>
     </div>
 
-    <!-- Step 2: borrowing needs one visit to the desk -->
-    <div v-if="!access.borrow_verified" class="rounded-2xl border border-violet-200 dark:border-violet-400/25 bg-violet-50 dark:bg-violet-500/10 p-4 flex items-start gap-3">
-      <span class="text-xl leading-none">📚</span>
-      <div class="min-w-0">
-        <p class="text-sm font-black text-violet-900 dark:text-violet-100">{{ t('auth.borrowCheck.title') }}</p>
-        <p class="text-xs text-violet-800/90 dark:text-violet-200/90 mt-0.5">{{ access.external ? t('auth.borrowCheck.external') : t('auth.borrowCheck.school') }}</p>
-      </div>
+    <!-- One line: can come in · can borrow (or what borrowing needs) -->
+    <div class="rounded-2xl border px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold"
+      :class="access.borrow_verified ? 'border-emerald-200 dark:border-emerald-400/25 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-900 dark:text-emerald-100' : 'border-violet-200 dark:border-violet-400/25 bg-violet-50 dark:bg-violet-500/10 text-violet-900 dark:text-violet-100'">
+      <span>✅ {{ t('auth.status.canEnter') }}</span>
+      <span class="opacity-40">·</span>
+      <span v-if="access.borrow_verified">📚 {{ t('auth.status.canBorrow', { n: access.max_books }) }}</span>
+      <span v-else class="font-semibold">📚 {{ access.external ? t('auth.status.borrowExternal') : t('auth.status.borrowSchool') }}</span>
     </div>
   </div>
 </template>
