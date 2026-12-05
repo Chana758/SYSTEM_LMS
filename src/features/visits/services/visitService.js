@@ -6,6 +6,13 @@ export const visitService = {
   kioskMe() {
     return apiClient.get('/kiosk/me')
   },
+  // The tablet joins with the admin's 6-digit code; only staff can take it off the door
+  kioskPair(code) {
+    return apiClient.post('/kiosk/pair', { code })
+  },
+  kioskSignOut(login, password) {
+    return apiClient.post('/kiosk/sign-out', { login, password })
+  },
   kioskScan(code) {
     return apiClient.post('/kiosk/scan', { code })
   },
@@ -67,8 +74,11 @@ export const visitService = {
   deleteDevice(id) {
     return apiClient.delete(`/kiosk-devices/${id}`)
   },
-  resetDevicePassword(id) {
-    return apiClient.post(`/kiosk-devices/${id}/reset-password`)
+  pairCode(id) {
+    return apiClient.post(`/kiosk-devices/${id}/pair-code`)
+  },
+  unpair(id) {
+    return apiClient.post(`/kiosk-devices/${id}/unpair`)
   },
   doorKey(id) {
     return apiClient.post(`/kiosk-devices/${id}/door-key`)

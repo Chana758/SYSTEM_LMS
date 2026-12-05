@@ -82,8 +82,25 @@
 
     <footer class="px-6 sm:px-10 pb-4 flex items-center justify-between text-xs text-emerald-100/40">
       <span>{{ t('visits.kiosk.privacy') }}</span>
-      <button type="button" @click="confirmLogout" class="underline cursor-pointer">{{ t('visits.kiosk.signOut') }}</button>
+      <button type="button" @click="openStaffExit" class="underline cursor-pointer">{{ t('visits.kiosk.signOut') }}</button>
     </footer>
+
+    <!-- Only a librarian or admin can take the tablet off the door -->
+    <div v-if="exitOpen" class="fixed inset-0 z-[60] bg-black/70 flex items-center justify-center p-4">
+      <form @submit.prevent="staffExit" class="w-full max-w-sm rounded-3xl bg-white text-slate-900 p-6 space-y-3">
+        <h3 class="text-xl font-black">🔒 {{ t('visits.kiosk.staffExitTitle') }}</h3>
+        <p class="text-sm text-slate-500">{{ t('visits.kiosk.staffExitHint') }}</p>
+        <input v-model.trim="exitForm.login" type="email" autocomplete="off" :placeholder="t('visits.kiosk.staffEmail')"
+          class="w-full h-11 rounded-xl border border-slate-300 px-3 outline-none focus:border-emerald-600" />
+        <input v-model="exitForm.password" type="password" autocomplete="off" :placeholder="t('visits.kiosk.staffPassword')"
+          class="w-full h-11 rounded-xl border border-slate-300 px-3 outline-none focus:border-emerald-600" />
+        <p v-if="exitError" class="text-sm text-rose-600">{{ exitError }}</p>
+        <div class="flex gap-2 justify-end pt-1">
+          <button type="button" @click="exitOpen = false" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer">{{ t('visits.cancel') }}</button>
+          <button type="submit" :disabled="exitBusy || !exitForm.login || !exitForm.password" class="px-4 py-2 rounded-xl bg-rose-600 disabled:opacity-40 text-white text-sm font-bold cursor-pointer">{{ t('visits.kiosk.signOut') }}</button>
+        </div>
+      </form>
+    </div>
 
     <!-- Result overlay -->
     <transition name="fade">
@@ -270,7 +287,7 @@ let buffer = ''
 let lastKey = 0
 function onKey(e) {
   // The self-checkout screen reads the scanner itself
-  if (guestOpen.value || guestListOpen.value || selfOpen.value || device.value?.mode === 'checkout') return
+  if (exitOpen.value || guestOpen.value || guestListOpen.value || selfOpen.value || device.value?.mode === 'checkout') return
   const t0 = Date.now()
   if (t0 - lastKey > 80) buffer = ''
   lastKey = t0
@@ -344,8 +361,31 @@ function openSelf() {
   selfOpen.value = true
 }
 
-function confirmLogout() {
-  if (window.confirm(t('visits.kiosk.signOutConfirm'))) authStore.logout()
+// Leaving the kiosk needs a staff login, so a visitor can't switch the door off
+const exitOpen = ref(false)
+const exitBusy = ref(false)
+const exitError = ref('')
+const exitForm = ref({ login: '', password: '' })
+
+function openStaffExit() {
+  exitForm.value = { login: '', password: '' }
+  exitError.value = ''
+  exitOpen.value = true
+}
+
+async function staffExit() {
+  exitBusy.value = true
+  exitError.value = ''
+  try {
+    await visitService.kioskSignOut(exitForm.value.login, exitForm.value.password)
+    authStore._clearSession()
+    window.location.assign('/kiosk/setup')
+  } catch (e) {
+    exitError.value = e.response?.data?.message || t('visits.error')
+    exitForm.value.password = ''
+  } finally {
+    exitBusy.value = false
+  }
 }
 
 let clockTimer = null

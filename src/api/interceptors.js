@@ -31,7 +31,12 @@ export function setupInterceptors() {
       if (status === 401) {
         localStorage.removeItem('access_token')
         localStorage.removeItem('user')
-        router.push({ name: 'login' })
+        // A kiosk that was unpaired goes back to "type the code"; a full reload clears the old session
+        if (window.location.pathname.startsWith('/kiosk')) {
+          if (window.location.pathname !== '/kiosk/setup') window.location.assign('/kiosk/setup')
+        } else {
+          router.push({ name: 'login' })
+        }
       }
 
       // Demo mode: the backend blocked a write. Notify the UI via an event.

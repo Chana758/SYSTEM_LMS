@@ -1,6 +1,12 @@
 // Library door: kiosk, visits, digital card, login logs (Sam, B4.2-B4.9)
 export default [
   {
+    // Way in #2: a tablet joins as a kiosk with the admin's 6-digit code (no password, no login page)
+    path: '/kiosk/setup',
+    name: 'kiosk-setup',
+    component: () => import('@/features/visits/pages/KioskSetupPage.vue'),
+  },
+  {
     // Full-screen tablet at the door. No sidebar; the "kiosk" account sees only this page.
     path: '/kiosk',
     name: 'kiosk',

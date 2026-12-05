@@ -9,6 +9,23 @@
       <button type="button" @click="startCreate" class="shrink-0 px-4 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white text-sm font-semibold cursor-pointer">+ {{ t('visits.devices.add') }}</button>
     </div>
 
+    <!-- Pair a tablet: 6-digit code + QR, 10 minutes, one use -->
+    <div v-if="pairing" class="mb-4 rounded-2xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-700 p-4 text-emerald-900 dark:text-emerald-100">
+      <div class="flex flex-wrap items-center gap-5">
+        <div class="bg-white p-2 rounded-xl"><QrcodeVue :value="pairUrl" :size="140" level="M" /></div>
+        <div class="space-y-1 min-w-0">
+          <p class="font-bold">🖥 {{ pairing.name }}</p>
+          <p class="text-4xl font-black tracking-[0.3em] tabular-nums">{{ pairing.code }}</p>
+          <p class="text-sm">{{ t('visits.devices.pairHow') }}</p>
+          <p class="text-xs break-all"><code>{{ setupUrl }}</code></p>
+          <p class="text-xs" :class="pairLeft > 0 ? '' : 'text-rose-600 font-bold'">
+            {{ pairLeft > 0 ? t('visits.devices.pairLeft', { m: Math.floor(pairLeft / 60), s: String(pairLeft % 60).padStart(2, '0') }) : t('visits.devices.pairExpired') }}
+          </p>
+        </div>
+      </div>
+      <button type="button" @click="pairing = null" class="mt-3 text-xs underline cursor-pointer">{{ t('visits.devices.pairDone') }}</button>
+    </div>
+
     <!-- One-time secret -->
     <div v-if="secret" class="mb-4 rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 p-4 text-sm text-amber-900 dark:text-amber-100 space-y-1">
       <p class="font-bold">{{ t('visits.devices.onceOnly') }}</p>
@@ -36,7 +53,8 @@
         </div>
         <div class="flex flex-wrap gap-2 mt-3">
           <button type="button" @click="startEdit(d)" class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-700 dark:text-slate-200 cursor-pointer">{{ t('visits.devices.edit') }}</button>
-          <button type="button" @click="resetPassword(d)" class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-700 dark:text-slate-200 cursor-pointer">{{ t('visits.devices.resetPassword') }}</button>
+          <button type="button" @click="pair(d)" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-700 text-xs font-semibold text-emerald-800 dark:text-emerald-200 cursor-pointer">🔗 {{ t('visits.devices.pair') }}</button>
+          <button type="button" @click="unpair(d)" class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-700 dark:text-slate-200 cursor-pointer">{{ t('visits.devices.unpair') }}</button>
           <button type="button" @click="doorKey(d)" class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-700 dark:text-slate-200 cursor-pointer">{{ d.has_door_key ? t('visits.devices.newDoorKey') : t('visits.devices.doorKey') }}</button>
           <button v-if="d.door_enabled" type="button" @click="testDoor(d)" class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-700 dark:text-slate-200 cursor-pointer">{{ t('visits.devices.testDoor') }}</button>
           <button type="button" @click="remove(d)" class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-700 dark:text-slate-200 cursor-pointer text-rose-600!">{{ t('visits.devices.delete') }}</button>
@@ -75,7 +93,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import QrcodeVue from 'qrcode.vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
 import { visitService } from '../services/visitService'
@@ -103,8 +122,7 @@ async function save() {
       await visitService.updateDevice(id, payload)
     } else {
       const { data } = await visitService.createDevice(payload)
-      secret.value = { login: data.login, password: data.password }
-      secretFor.value = payload.name || ''
+      showPair(data.device?.name || payload.name, data)
     }
     form.value = null
     await load()
@@ -114,14 +132,36 @@ async function save() {
   }
 }
 
-async function resetPassword(d) {
-  if (!window.confirm(t('visits.devices.resetConfirm', { name: d.name, login: d.user?.email || '' }))) return
-  secret.value = null
+// Tablets join with a short-lived code; nobody types a kiosk password at the door
+const pairing = ref(null)
+const nowMs = ref(Date.now())
+let tick = null
+const setupUrl = `${window.location.origin}/kiosk/setup`
+const pairUrl = computed(() => (pairing.value ? `${setupUrl}?code=${pairing.value.code}` : setupUrl))
+const pairLeft = computed(() => (pairing.value ? Math.max(0, Math.round((pairing.value.expires - nowMs.value) / 1000)) : 0))
+
+function showPair(name, data) {
+  pairing.value = { name, code: data.pair_code, expires: new Date(data.pair_expires_at).getTime() }
+  clearInterval(tick)
+  tick = setInterval(() => (nowMs.value = Date.now()), 1000)
+}
+
+async function pair(d) {
+  if (d.online && !window.confirm(t('visits.devices.pairConfirm', { name: d.name }))) return
   try {
-    const { data } = await visitService.resetDevicePassword(d.id)
-    secret.value = { login: data.login, password: data.password }
-    secretFor.value = d.name
-    toast.success(t('visits.devices.passwordReset', { name: d.name }))
+    const { data } = await visitService.pairCode(d.id)
+    showPair(d.name, data)
+  } catch (e) {
+    toast.error(e.response?.data?.message || t('visits.error'))
+  }
+}
+
+async function unpair(d) {
+  if (!window.confirm(t('visits.devices.unpairConfirm', { name: d.name }))) return
+  try {
+    const { data } = await visitService.unpair(d.id)
+    toast.success(data.message)
+    await load()
   } catch (e) {
     toast.error(e.response?.data?.message || t('visits.error'))
   }
@@ -156,5 +196,6 @@ async function remove(d) {
 }
 
 onMounted(load)
+onBeforeUnmount(() => clearInterval(tick))
 </script>
 

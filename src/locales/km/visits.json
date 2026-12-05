@@ -17,8 +17,7 @@
     "seatsFree": "កន្លែងអង្គុយទំនេរ",
     "hours": "ម៉ោងបើក៖ {open} – {close}",
     "privacy": "ការចូល/ចេញ ត្រូវបានកត់ត្រាសម្រាប់ស្ថិតិបណ្ណាល័យ",
-    "signOut": "ចេញពី Kiosk",
-    "signOutConfirm": "ចេញពី Kiosk នេះមែនទេ? ត្រូវការពាក្យសម្ងាត់ Kiosk ដើម្បីចូលវិញ។",
+    "signOut": "បិទ Kiosk (បុគ្គលិក)",
     "doorOpen": "ទ្វារបើកហើយ",
     "offline": "មិនអាចភ្ជាប់ Server បានទេ។ សូមទាក់ទងបណ្ណារក្ស។",
     "guestTitle": "ចុះឈ្មោះភ្ញៀវ",
@@ -36,7 +35,11 @@
     "external": "សមាជិកខាងក្រៅ",
     "joinTitle": "ចង់ខ្ចីសៀវភៅ?",
     "joinHint": "ស្កេន QR នេះដោយទូរស័ព្ទ ដើម្បីចុះឈ្មោះជាសមាជិក (អ្នកខាងក្រៅ បង់ប្រាក់កក់តាម KHQR បាន)",
-    "borrowedToday": "សៀវភៅខ្ចីថ្ងៃនេះ ({n} ក្បាល)"
+    "borrowedToday": "សៀវភៅខ្ចីថ្ងៃនេះ ({n} ក្បាល)",
+    "staffExitTitle": "បិទ Kiosk",
+    "staffExitHint": "សម្រាប់ Librarian ឬ Admin ប៉ុណ្ណោះ។ វាយ Email និងពាក្យសម្ងាត់របស់អ្នក។",
+    "staffEmail": "Email បុគ្គលិក",
+    "staffPassword": "ពាក្យសម្ងាត់"
   },
   "purpose": {
     "read": "អានសៀវភៅ",
@@ -114,7 +117,7 @@
   },
   "devices": {
     "title": "Kiosk និងទ្វារ",
-    "subtitle": "Tablet នៅមាត់ទ្វារ។ Kiosk នីមួយៗមានគណនី Login ផ្ទាល់ខ្លួន និងអាចភ្ជាប់ Controller ទ្វារបាន។",
+    "subtitle": "Tablet នៅមាត់ទ្វារ។ Tablet ភ្ជាប់ដោយលេខកូដ 6 ខ្ទង់ (មិនប្រើពាក្យសម្ងាត់) ហើយអាចភ្ជាប់ Controller ទ្វារបាន។",
     "add": "បន្ថែម Kiosk",
     "none": "មិនទាន់មាន Kiosk ទេ",
     "onceOnly": "កត់ទុកឥឡូវ។ ព័ត៌មាននេះបង្ហាញតែម្តងគត់។",
@@ -131,7 +134,6 @@
     "doorOnline": "ទ្វារភ្ជាប់",
     "doorOffline": "ទ្វារមិនភ្ជាប់",
     "edit": "កែ",
-    "resetPassword": "ពាក្យសម្ងាត់ថ្មី",
     "doorKey": "បង្កើត Door key",
     "newDoorKey": "Door key ថ្មី",
     "testDoor": "សាកបើកទ្វារ",
@@ -149,14 +151,20 @@
     "doorEnabled": "ភ្ជាប់ Controller ទ្វារ (ESP32 + Relay)",
     "doorHint": "ផ្លូវចេញត្រូវតែមានប៊ូតុងបើកពីខាងក្នុងជានិច្ច ដើម្បីសុវត្ថិភាពពេលមានអគ្គិភ័យ។",
     "savedOk": "បានរក្សាទុក",
-    "resetConfirm": "បង្កើតពាក្យសម្ងាត់ថ្មីសម្រាប់ «{name}» ({login})?\nKiosk នេះនឹងចាកចេញ ហើយត្រូវ Login ម្តងទៀតដោយពាក្យសម្ងាត់ថ្មី។",
     "doorKeyConfirm": "Controller ទ្វារចាស់នឹងលែងដំណើរការ រហូតដល់ដាក់ Key ថ្មី។ បន្តទេ?",
     "testSent": "បានផ្ញើបញ្ជាបើកទ្វារ (រង់ចាំ 10 វិនាទី)",
     "testNotSent": "ទ្វារមិនទាន់បើក ឬគ្មាន Door key",
     "deleteConfirm": "លុប Kiosk \"{name}\"? ប្រវត្តិចូល/ចេញនៅដដែល។",
     "copy": "Copy",
     "copied": "បានចម្លង",
-    "passwordReset": "បានបង្កើតពាក្យសម្ងាត់ថ្មីសម្រាប់ {name}"
+    "pair": "ភ្ជាប់ Tablet",
+    "unpair": "ផ្តាច់ Tablet",
+    "pairHow": "នៅលើ Tablet៖ ស្កេន QR នេះ ឬបើក /kiosk/setup ហើយវាយលេខកូដ។",
+    "pairLeft": "នៅសល់ {m}:{s} នាទី · ប្រើបានម្តង",
+    "pairExpired": "ផុតកំណត់ហើយ — ចុច «ភ្ជាប់ Tablet» ម្តងទៀត",
+    "pairDone": "រួចរាល់",
+    "pairConfirm": "«{name}» កំពុងដំណើរការលើ Tablet មួយ។ បើភ្ជាប់ Tablet ថ្មី Tablet ចាស់នឹងចេញ។ បន្តទេ?",
+    "unpairConfirm": "ផ្តាច់ Tablet ពី «{name}»? (ប្រើពេល Tablet បាត់ ឬប្តូរ) វានឹងត្រលប់ទៅទំព័រវាយលេខកូដភ្លាម។"
   },
   "settings": {
     "title": "ម៉ោងបណ្ណាល័យ និងការចូល/ចេញ",
@@ -219,7 +227,10 @@
     "staff_activate": "បុគ្គលិក Activate",
     "staff_reset": "បុគ្គលិកកំណត់ Login ឡើងវិញ",
     "staff_verify": "បុគ្គលិកបញ្ជាក់ការខ្ចី",
-    "staff_invite_accepted": "បុគ្គលិកថ្មី (តំណអញ្ជើញ)"
+    "staff_invite_accepted": "បុគ្គលិកថ្មី (តំណអញ្ជើញ)",
+    "kiosk_paired": "Tablet ភ្ជាប់ជា Kiosk",
+    "kiosk_pair_failed": "លេខកូដ Kiosk ខុស",
+    "kiosk_signed_out": "បុគ្គលិកបិទ Kiosk"
   },
   "mine": {
     "title": "សកម្មភាព Login ថ្មីៗ",
@@ -288,5 +299,15 @@
     "step1": "ស្កេន QR ដោយកាមេរ៉ាទូរស័ព្ទ",
     "step2": "បំពេញឈ្មោះ Email ទូរស័ព្ទ ពាក្យសម្ងាត់ ហើយវាយលេខកូដពី Email",
     "step3": "បើក «កាតខ្ញុំ» ស្កេននៅទ្វារ ដើម្បីចូលអាន — ចង់ខ្ចីសៀវភៅ សូមមកតុម្តង"
+  },
+  "setup": {
+    "title": "ភ្ជាប់ Tablet ជា Kiosk",
+    "hint": "វាយលេខកូដ 6 ខ្ទង់ ដែល Admin បង្កើត",
+    "join": "ភ្ជាប់",
+    "joining": "កំពុងភ្ជាប់…",
+    "step1": "Admin៖ ការកំណត់ → Kiosk និងទ្វារ → «ភ្ជាប់ Tablet»",
+    "step2": "វាយលេខកូដនៅទីនេះ (ឬស្កេន QR) ក្នុង 10 នាទី",
+    "step3": "Tablet នឹងនៅជា Kiosk រហូតដល់ Admin ផ្តាច់ ឬបុគ្គលិកបិទ",
+    "notKiosk": "មិនមែន Kiosk? ទៅទំព័រ Login"
   }
 }

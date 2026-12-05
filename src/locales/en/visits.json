@@ -17,8 +17,7 @@
     "seatsFree": "Seats free",
     "hours": "Open: {open} – {close}",
     "privacy": "Entries and exits are recorded for library statistics",
-    "signOut": "Sign out kiosk",
-    "signOutConfirm": "Sign this kiosk out? The kiosk password is needed to sign in again.",
+    "signOut": "Close kiosk (staff)",
     "doorOpen": "Door is open",
     "offline": "Cannot reach the server. Please see the librarian.",
     "guestTitle": "Guest sign-in",
@@ -36,7 +35,11 @@
     "external": "External member",
     "joinTitle": "Want to borrow books?",
     "joinHint": "Scan this QR with your phone to sign up (visitors from outside can pay the deposit by KHQR)",
-    "borrowedToday": "Borrowed today ({n})"
+    "borrowedToday": "Borrowed today ({n})",
+    "staffExitTitle": "Close kiosk",
+    "staffExitHint": "Librarian or admin only. Type your own email and password.",
+    "staffEmail": "Staff email",
+    "staffPassword": "Password"
   },
   "purpose": {
     "read": "Reading",
@@ -114,7 +117,7 @@
   },
   "devices": {
     "title": "Kiosks and doors",
-    "subtitle": "Tablets at the door. Each kiosk has its own login and can drive a door controller.",
+    "subtitle": "Tablets at the door. A tablet joins with a 6-digit code (no password) and can drive a door controller.",
     "add": "Add kiosk",
     "none": "No kiosks yet",
     "onceOnly": "Write this down now. It is shown only once.",
@@ -131,7 +134,6 @@
     "doorOnline": "Door online",
     "doorOffline": "Door offline",
     "edit": "Edit",
-    "resetPassword": "New password",
     "doorKey": "Create door key",
     "newDoorKey": "New door key",
     "testDoor": "Test door",
@@ -149,14 +151,20 @@
     "doorEnabled": "Door controller connected (ESP32 + relay)",
     "doorHint": "The exit must always have a release button on the inside, for fire safety.",
     "savedOk": "Saved",
-    "resetConfirm": "Create a new password for \"{name}\" ({login})?\nThis kiosk will be signed out and must log in again with the new password.",
     "doorKeyConfirm": "The current door controller stops working until it gets the new key. Continue?",
     "testSent": "Open command sent (waits 10 seconds)",
     "testNotSent": "Door is off or has no key",
     "deleteConfirm": "Delete kiosk \"{name}\"? Its visit history is kept.",
     "copy": "Copy",
     "copied": "Copied",
-    "passwordReset": "New password for {name}"
+    "pair": "Pair tablet",
+    "unpair": "Disconnect tablet",
+    "pairHow": "On the tablet: scan this QR, or open /kiosk/setup and type the code.",
+    "pairLeft": "{m}:{s} left · one use",
+    "pairExpired": "Expired — press \"Pair tablet\" again",
+    "pairDone": "Done",
+    "pairConfirm": "\"{name}\" is running on a tablet. Pairing a new tablet signs the old one out. Continue?",
+    "unpairConfirm": "Disconnect the tablet from \"{name}\"? (lost or replaced tablet) It goes back to the code screen at once."
   },
   "settings": {
     "title": "Library hours and entry",
@@ -219,7 +227,10 @@
     "staff_activate": "Activated by staff",
     "staff_reset": "Login reset by staff",
     "staff_verify": "Borrowing checked by staff",
-    "staff_invite_accepted": "New staff (invite link)"
+    "staff_invite_accepted": "New staff (invite link)",
+    "kiosk_paired": "Tablet paired as kiosk",
+    "kiosk_pair_failed": "Wrong kiosk code",
+    "kiosk_signed_out": "Kiosk closed by staff"
   },
   "mine": {
     "title": "Recent sign-ins",
@@ -288,5 +299,15 @@
     "step1": "Scan the QR with your phone camera",
     "step2": "Fill in name, e-mail, phone, password and type the code from your e-mail",
     "step3": "Open \"My card\" and scan it at the door to come in — to borrow books, visit the desk once"
+  },
+  "setup": {
+    "title": "Set up this tablet as a kiosk",
+    "hint": "Type the 6-digit code from the admin",
+    "join": "Join",
+    "joining": "Joining…",
+    "step1": "Admin: Settings → Kiosk & door → \"Pair tablet\"",
+    "step2": "Type the code here (or scan the QR) within 10 minutes",
+    "step3": "The tablet stays a kiosk until the admin disconnects it or staff close it",
+    "notKiosk": "Not a kiosk? Go to the login page"
   }
 }
