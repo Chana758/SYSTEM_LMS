@@ -232,7 +232,8 @@
     "staff_invite_accepted": "បុគ្គលិកថ្មី (តំណអញ្ជើញ)",
     "kiosk_paired": "Tablet ភ្ជាប់ជា Kiosk",
     "kiosk_pair_failed": "លេខកូដ Kiosk ខុស",
-    "kiosk_signed_out": "បុគ្គលិកបិទ Kiosk"
+    "kiosk_signed_out": "បុគ្គលិកបិទ Kiosk",
+    "payment_account_changed": "ប្តូរគណនីទទួលប្រាក់"
   },
   "mine": {
     "title": "សកម្មភាព Login ថ្មីៗ",

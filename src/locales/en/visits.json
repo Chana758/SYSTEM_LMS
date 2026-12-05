@@ -232,7 +232,8 @@
     "staff_invite_accepted": "New staff (invite link)",
     "kiosk_paired": "Tablet paired as kiosk",
     "kiosk_pair_failed": "Wrong kiosk code",
-    "kiosk_signed_out": "Kiosk closed by staff"
+    "kiosk_signed_out": "Kiosk closed by staff",
+    "payment_account_changed": "Receiving account changed"
   },
   "mine": {
     "title": "Recent sign-ins",
