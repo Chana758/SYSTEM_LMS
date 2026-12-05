@@ -1,4 +1,5 @@
 import i18n from '@/plugins/i18n'
+import { formatMoney } from '@/utils/currencyHelper'
 
 // Intl locale that follows the language switch (EN / KM).
 // Reading i18n.global.locale inside a computed makes charts re-render when it changes.
@@ -11,8 +12,9 @@ const parseKey = (key) => {
 }
 
 export const analyticsService = {
-  formatCurrency(value, currency = 'USD') {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value ?? 0)
+  // Amounts from the API are Riel → shown in the ៛ / $ picked in the top bar
+  formatCurrency(value) {
+    return formatMoney(value ?? 0)
   },
 
   formatNumber(value) {

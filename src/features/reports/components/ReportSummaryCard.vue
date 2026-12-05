@@ -51,6 +51,7 @@
 </template>
 
 <script setup>
+import { formatMoney } from '@/utils/currencyHelper'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -136,7 +137,7 @@ const theme = computed(() => {
 
 const displayValue = computed(() => {
   if (props.format === 'currency') {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(props.value || 0)
+    return formatMoney(props.value || 0) // Riel from the API → selected ៛ / $
   }
   return new Intl.NumberFormat('en-US').format(props.value || 0)
 })

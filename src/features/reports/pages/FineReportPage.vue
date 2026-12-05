@@ -46,7 +46,7 @@
       </div>
 
       <div v-if="summary" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ReportDonut :title="t('reports.finePage.statusSplit')" :items="statusItems" :height="240" />
+        <ReportDonut :title="t('reports.finePage.statusSplit')" :items="statusItems" format="currency" :height="240" />
         <ReportRankList :title="t('reports.finePage.topDebtors')" :items="debtorItems" variant="avatar" />
       </div>
 
