@@ -39,7 +39,11 @@
     "staffExitTitle": "បិទ Kiosk",
     "staffExitHint": "សម្រាប់ Librarian ឬ Admin ប៉ុណ្ណោះ។ វាយ Email និងពាក្យសម្ងាត់របស់អ្នក។",
     "staffEmail": "Email បុគ្គលិក",
-    "staffPassword": "ពាក្យសម្ងាត់"
+    "staffPassword": "ពាក្យសម្ងាត់",
+    "phoneTitle": "ចូលដោយទូរស័ព្ទជំនួស",
+    "phone1": "ស្កេន QR នេះដោយទូរស័ព្ទ",
+    "phone2": "Login (Email សាលា ឬ Gmail) — មិនទាន់មានគណនី? ចុច «ចុះឈ្មោះ»",
+    "phone3": "បង្ហាញ QR ក្នុង «បណ្ណរបស់ខ្ញុំ» នៅម៉ាស៊ីននេះ"
   },
   "purpose": {
     "read": "អានសៀវភៅ",
@@ -234,7 +238,9 @@
     "kiosk_pair_failed": "លេខកូដ Kiosk ខុស",
     "kiosk_signed_out": "បុគ្គលិកបិទ Kiosk",
     "payment_account_changed": "ប្តូរគណនីទទួលប្រាក់",
-    "members_import": "Import សមាជិក"
+    "members_import": "Import សមាជិក",
+    "school_card_on": "ភ្ជាប់កាតសាលា",
+    "school_card_off": "ផ្តាច់កាតសាលា"
   },
   "mine": {
     "title": "សកម្មភាព Login ថ្មីៗ",

@@ -53,6 +53,15 @@
         <button type="button" @click="$emit('clear')" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white underline cursor-pointer">{{ t('scanner.desk.change') }}</button>
       </div>
 
+      <!-- 05/12: the school card just scanned is not switched on yet (new / updated card) -->
+      <div v-if="member.card_not_linked && !cardLinked" class="flex items-center gap-3 rounded-xl border border-blue-300 dark:border-blue-400/30 bg-white dark:bg-slate-900 px-3 py-2.5">
+        <span class="text-xl">🪪</span>
+        <p class="flex-1 text-xs font-bold text-blue-800 dark:text-blue-200">{{ t('scanner.desk.cardNotLinked') }}</p>
+        <button type="button" :disabled="linking" @click="linkCard"
+          class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-black disabled:opacity-50 cursor-pointer">{{ t('scanner.desk.linkCard') }}</button>
+      </div>
+      <p v-if="cardLinked" class="rounded-xl bg-blue-600 text-white text-xs font-black px-3 py-2">✓ {{ t('scanner.desk.cardLinked') }}</p>
+
       <div class="grid grid-cols-3 gap-2 text-center">
         <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 py-2">
           <p class="text-[11px] text-slate-500">{{ t('scanner.desk.loans') }}</p>
@@ -164,6 +173,20 @@ watch(() => props.data?.member?.id, () => { avatarBroken.value = false })
 // Reload the same member after a payment or a check (refusal disappears when all is paid)
 function reload() {
   if (member.value) emit('lookup', member.value.membership_no)
+}
+
+// ---- School card not switched on yet: one click at the desk, the door takes it at once ----
+const linking = ref(false)
+const cardLinked = ref(false)
+watch(() => member.value?.id, () => { cardLinked.value = false })
+async function linkCard() {
+  linking.value = true
+  try {
+    await apiClient.post(`/member-accounts/${member.value.id}/school-card`, { on: true })
+    cardLinked.value = true
+  } finally {
+    linking.value = false
+  }
 }
 
 // ---- First-borrow flow: the steps stay on screen from the check until the books are scanned ----

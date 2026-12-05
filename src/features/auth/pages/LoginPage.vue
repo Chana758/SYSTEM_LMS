@@ -112,7 +112,7 @@
 
 <script setup>
 import { onMounted, reactive } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import { authService } from '../services/authService'
 import LoginForm from '../components/LoginForm.vue'
@@ -121,6 +121,7 @@ import { useBrandingStore } from '@/stores/brandingStore'
 import defaultLogo from '@/assets/images/logoh6.jpg'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const brandingStore = useBrandingStore()
 const toast = useToast()
@@ -147,6 +148,13 @@ function redirectAfterLogin() {
   // A1/A3: pending approval or expired membership (can still browse)
   if (authStore.accountNotice) {
     toast.warning(authStore.accountNotice.message, { timeout: 8000 })
+  }
+
+  // Back to the page that sent them here (only our own paths)
+  const next = String(route.query.next || '')
+  if (next.startsWith('/') && !next.startsWith('//')) {
+    router.push(next)
+    return
   }
 
   router.push({ name: authStore.isStaff ? 'dashboard' : 'book-list' })

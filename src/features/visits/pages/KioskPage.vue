@@ -137,6 +137,18 @@
             </ul>
           </div>
           <p v-if="result.door" class="mt-6 text-lg font-semibold opacity-90">🚪 {{ t('visits.kiosk.doorOpen') }}</p>
+          <!-- 05/12: card not working (being updated, not linked yet, unknown): come in with the phone -->
+          <div v-if="result.action === 'denied' && PHONE_FALLBACK.includes(result.code)" class="mt-6 flex items-center gap-5 bg-white text-slate-900 rounded-3xl p-5 text-left" @click.stop>
+            <div class="shrink-0 bg-white p-1 rounded-xl"><QrcodeVue :value="myCardUrl" :size="150" level="M" /></div>
+            <div>
+              <p class="text-xl font-black">📱 {{ t('visits.kiosk.phoneTitle') }}</p>
+              <ol class="mt-2 text-base space-y-1 list-decimal list-inside text-slate-700">
+                <li>{{ t('visits.kiosk.phone1') }}</li>
+                <li>{{ t('visits.kiosk.phone2') }}</li>
+                <li>{{ t('visits.kiosk.phone3') }}</li>
+              </ol>
+            </div>
+          </div>
         </div>
       </div>
     </transition>
@@ -256,7 +268,12 @@ const resultIcon = computed(() => ({
 let resultTimer = null
 const VOICE_KEY = { in: 'welcome', out: 'goodbye', already_in: 'already_in', not_in: 'not_in', guest: 'guest', guest_out: 'goodbye', denied: 'denied' }
 
+// Card refusals where the phone QR is the quick way in
+const PHONE_FALLBACK = ['CARD_UNKNOWN', 'SCHOOL_CARD_NOT_ISSUED', 'SCHOOL_CARD_OFF', 'CARD_EXPIRED']
+const myCardUrl = publicUrl('/my-card')
+
 function show(data, ms = 4000) {
+  if (data.action === 'denied' && PHONE_FALLBACK.includes(data.code)) ms = Math.max(ms, 20000) // time to scan with the phone
   if (data.reminders) ms = Math.max(ms, 8000) // give time to read the reminder
   if (data.borrowed_today?.length) ms = Math.max(ms, 10000)
   announce(VOICE_KEY[data.action] || 'denied', {
@@ -279,7 +296,7 @@ async function submit(code) {
     show(data)
   } catch (e) {
     soundService.error()
-    show({ action: 'denied', message: e.response?.data?.message || t('visits.kiosk.offline') }, 5000)
+    show({ action: 'denied', code: e.response?.data?.code, message: e.response?.data?.message || t('visits.kiosk.offline') }, 5000)
   } finally {
     busy.value = false
   }

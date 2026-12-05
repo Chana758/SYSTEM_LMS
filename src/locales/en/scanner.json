@@ -222,6 +222,9 @@
       "deposit": "Deposit",
       "books": "Scan books",
       "ready": "All set! Scan the books they want ({n} allowed)"
-    }
+    },
+    "cardNotLinked": "This school card is not switched on yet (new or just updated) — the door will not take it.",
+    "linkCard": "Link this card",
+    "cardLinked": "School card linked — it opens the door right away."
   }
 }

@@ -39,7 +39,11 @@
     "staffExitTitle": "Close kiosk",
     "staffExitHint": "Librarian or admin only. Type your own email and password.",
     "staffEmail": "Staff email",
-    "staffPassword": "Password"
+    "staffPassword": "Password",
+    "phoneTitle": "Come in with your phone",
+    "phone1": "Scan this QR with your phone",
+    "phone2": "Log in (school e-mail or Gmail) — no account? tap \"Register\"",
+    "phone3": "Show the QR on \"My card\" to this kiosk"
   },
   "purpose": {
     "read": "Reading",
@@ -234,7 +238,9 @@
     "kiosk_pair_failed": "Wrong kiosk code",
     "kiosk_signed_out": "Kiosk closed by staff",
     "payment_account_changed": "Receiving account changed",
-    "members_import": "Members imported"
+    "members_import": "Members imported",
+    "school_card_on": "School card linked",
+    "school_card_off": "School card unlinked"
   },
   "mine": {
     "title": "Recent sign-ins",
