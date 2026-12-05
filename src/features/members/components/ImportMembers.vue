@@ -12,6 +12,15 @@
       </button>
     </div>
 
+    <!-- 05/12: new school year — same students, same cards, new class / type / expiry -->
+    <label class="flex items-start gap-2 rounded-xl border border-slate-200 dark:border-white/10 px-3 py-2.5 text-xs cursor-pointer">
+      <input v-model="updateExisting" type="checkbox" @change="checked = false; result = null" class="w-4 h-4 mt-0.5 accent-emerald-600" />
+      <span>
+        <b class="text-slate-800 dark:text-slate-100">{{ t('auth.import.updateExisting') }}</b>
+        <span class="block text-slate-500 dark:text-slate-400 mt-0.5">{{ t('auth.import.updateHint') }}</span>
+      </span>
+    </label>
+
     <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
       <input ref="fileInput" type="file" accept=".xlsx,.xls,.csv" @change="onFile"
         class="text-sm text-slate-700 dark:text-slate-200 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-slate-100 dark:file:bg-slate-700 file:font-bold file:text-xs cursor-pointer" />
@@ -36,6 +45,8 @@
         <span class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">{{ t('auth.import.total') }}: {{ result.total }}</span>
         <span class="px-3 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">{{ t('auth.import.valid') }}: {{ result.valid }}</span>
         <span class="px-3 py-1.5 rounded-full bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-300">{{ t('auth.import.invalid') }}: {{ result.invalid.length }}</span>
+        <span v-if="result.will_create !== undefined" class="px-3 py-1.5 rounded-full bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300">{{ t('auth.import.willCreate') }}: {{ result.will_create }}</span>
+        <span v-if="result.will_update" class="px-3 py-1.5 rounded-full bg-violet-100 dark:bg-violet-500/15 text-violet-800 dark:text-violet-300">{{ t('auth.import.willUpdate') }}: {{ result.will_update }}</span>
       </div>
 
       <p v-if="result.invalid.length" class="text-xs font-semibold text-red-700 dark:text-red-300">{{ t('auth.import.fixFirst') }}</p>
@@ -86,6 +97,7 @@ const result = ref(null)
 const checked = ref(false)
 const busy = ref(false)
 const done = ref('') // success message, stays on screen after a real import
+const updateExisting = ref(false)
 
 const canImport = computed(() => checked.value && result.value && !result.value.invalid.length && result.value.valid > 0)
 
@@ -97,10 +109,10 @@ function onFile(event) {
 
 function downloadTemplate() {
   const rows = [
-    ['student_id', 'name', 'name_en', 'gender', 'class_name', 'date_of_birth', 'membership_type', 'phone', 'email', 'school_card'],
-    ['2024001', 'សុខ ដារា', 'Sok Dara', 'ប្រុស', 'CS Y2', '15/03/2005', 'student', '012345678', '', 'yes'],
-    ['2025117', 'កែវ ពិសី', 'Keo Pisey', 'ស្រី', 'ENG Y1', '04/09/2007', 'student', '', '', 'no'],
-    ['T-0001', 'ចាន់ សុភា', 'Chan Sophea', 'ស្រី', '', '02/11/1990', 'teacher', '', 'sophea@example.com', ''],
+    ['student_id', 'name', 'name_en', 'gender', 'class_name', 'date_of_birth', 'membership_type', 'phone', 'email', 'school_card', 'expiry_date'],
+    ['2024001', 'សុខ ដារា', 'Sok Dara', 'ប្រុស', 'CS Y2', '15/03/2005', 'student', '012345678', '', 'yes', '31/10/2027'],
+    ['2025117', 'កែវ ពិសី', 'Keo Pisey', 'ស្រី', 'ENG Y1', '04/09/2007', 'student', '', '', 'no', '31/10/2027'],
+    ['T-0001', 'ចាន់ សុភា', 'Chan Sophea', 'ស្រី', '', '02/11/1990', 'teacher', '', 'sophea@example.com', '', ''],
   ]
   const sheet = XLSX.utils.aoa_to_sheet(rows)
   const book = XLSX.utils.book_new()
@@ -112,7 +124,7 @@ async function send(dryRun) {
   busy.value = true
   done.value = ''
   try {
-    const { data } = await memberAccountService.import(file.value, dryRun)
+    const { data } = await memberAccountService.import(file.value, dryRun, updateExisting.value)
     result.value = data
     return data
   } catch (error) {

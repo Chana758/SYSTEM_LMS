@@ -13,10 +13,11 @@ export const memberAccountService = {
     return apiClient.post(ENDPOINTS.MEMBER_ACCOUNTS.REJECT(memberId), { reason })
   },
   // dryRun = true only checks the rows and returns errors
-  import(file, dryRun) {
+  import(file, dryRun, updateExisting = false) {
     const form = new FormData()
     form.append('file', file)
     form.append('dry_run', dryRun ? '1' : '0')
+    form.append('update_existing', updateExisting ? '1' : '0') // new school year
     // The client default is JSON, which would turn the file into "{}".
     // A file of a few hundred rows can also take longer than the 10 s default.
     return apiClient.post(ENDPOINTS.MEMBER_ACCOUNTS.IMPORT, form, {
