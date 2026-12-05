@@ -169,7 +169,7 @@ const { t, te } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const events = ['login', 'login_failed', 'login_blocked', 'activate', 'logout', 'logout_all', 'card_denied', 'self_checkout_start', 'self_checkout_pin_locked', 'staff_activate', 'staff_reset', 'staff_verify', 'staff_invite_accepted', 'kiosk_paired', 'kiosk_pair_failed', 'kiosk_signed_out', 'payment_account_changed']
+const events = ['login', 'login_failed', 'login_blocked', 'activate', 'logout', 'logout_all', 'card_denied', 'self_checkout_start', 'self_checkout_pin_locked', 'staff_activate', 'staff_reset', 'staff_verify', 'staff_invite_accepted', 'kiosk_paired', 'kiosk_pair_failed', 'kiosk_signed_out', 'payment_account_changed', 'members_import']
 const inputCls = 'h-10 rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 dark:text-white px-3 text-sm outline-none focus:border-emerald-600'
 
 const blank = () => ({ event: '', success: '', from: '', to: '', search: '' })

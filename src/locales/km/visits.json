@@ -233,7 +233,8 @@
     "kiosk_paired": "Tablet ភ្ជាប់ជា Kiosk",
     "kiosk_pair_failed": "លេខកូដ Kiosk ខុស",
     "kiosk_signed_out": "បុគ្គលិកបិទ Kiosk",
-    "payment_account_changed": "ប្តូរគណនីទទួលប្រាក់"
+    "payment_account_changed": "ប្តូរគណនីទទួលប្រាក់",
+    "members_import": "Import សមាជិក"
   },
   "mine": {
     "title": "សកម្មភាព Login ថ្មីៗ",

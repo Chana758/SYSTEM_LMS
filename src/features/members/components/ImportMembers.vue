@@ -13,7 +13,7 @@
     </div>
 
     <!-- 05/12: new school year — same students, same cards, new class / type / expiry -->
-    <label class="flex items-start gap-2 rounded-xl border border-slate-200 dark:border-white/10 px-3 py-2.5 text-xs cursor-pointer">
+    <label v-if="isAdmin" class="flex items-start gap-2 rounded-xl border border-slate-200 dark:border-white/10 px-3 py-2.5 text-xs cursor-pointer">
       <input v-model="updateExisting" type="checkbox" @change="checked = false; result = null" class="w-4 h-4 mt-0.5 accent-emerald-600" />
       <span>
         <b class="text-slate-800 dark:text-slate-100">{{ t('auth.import.updateExisting') }}</b>
@@ -77,6 +77,7 @@
 </template>
 
 <script setup>
+import { useAuthStore } from '@/features/auth/store/authStore'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
@@ -98,6 +99,8 @@ const checked = ref(false)
 const busy = ref(false)
 const done = ref('') // success message, stays on screen after a real import
 const updateExisting = ref(false)
+// Updating existing students (new school year) is admin-only; librarians add new members
+const isAdmin = useAuthStore().role === 'admin'
 
 const canImport = computed(() => checked.value && result.value && !result.value.invalid.length && result.value.valid > 0)
 
