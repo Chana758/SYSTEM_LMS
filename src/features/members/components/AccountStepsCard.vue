@@ -34,7 +34,9 @@
     <!-- One line: can come in · can borrow (or what borrowing needs) -->
     <div class="rounded-2xl border px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold"
       :class="access.borrow_verified ? 'border-emerald-200 dark:border-emerald-400/25 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-900 dark:text-emerald-100' : 'border-violet-200 dark:border-violet-400/25 bg-violet-50 dark:bg-violet-500/10 text-violet-900 dark:text-violet-100'">
-      <span>✅ {{ t('auth.status.canEnter') }}</span>
+      <span>✅ {{ onCardPage ? t('auth.status.canEnter') : t('auth.status.canEnterOpenCard') }}</span>
+      <router-link v-if="!onCardPage" :to="{ name: 'my-card' }"
+        class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🪪 {{ t('auth.status.openCard') }} ▸</router-link>
       <span class="opacity-40">·</span>
       <span v-if="access.borrow_verified">📚 {{ t('auth.status.canBorrow', { n: access.max_books }) }}</span>
       <span v-else class="font-semibold">📚 {{ access.external ? t('auth.status.borrowExternal') : t('auth.status.borrowSchool') }}</span>
@@ -45,10 +47,14 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import apiClient from '@/api/axios'
 import { useAuthStore } from '@/features/auth/store/authStore'
 
 const { t } = useI18n()
+// The QR is ready right after sign-up (no approval needed); it lives on "My card"
+const route = useRoute()
+const onCardPage = computed(() => route.name === 'my-card')
 const authStore = useAuthStore()
 
 const user = computed(() => authStore.user)
