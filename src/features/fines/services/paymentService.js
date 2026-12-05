@@ -6,6 +6,10 @@ export const paymentService = {
   payFineByKhqr(fineId, currency = 'KHR', amount = null) {
     return apiClient.post(`/fines/${fineId}/khqr`, amount ? { currency, amount } : { currency })
   },
+  // 05/12: cashier — staff types any amount (also the cheap way to test: 100៛)
+  counter(amountKhr, currency = 'KHR', note = '') {
+    return apiClient.post('/payments/counter', { amount_khr: amountKhr, currency, note: note || undefined })
+  },
   // B6.2: deposit of an external member (own, or staff at the desk)
   payDepositByKhqr(memberId, currency = 'KHR') {
     return apiClient.post(`/members/${memberId}/deposit/khqr`, { currency })

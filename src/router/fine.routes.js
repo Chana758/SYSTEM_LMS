@@ -8,6 +8,8 @@ export default [
       { path: 'create', name: 'fine-create', component: () => import('@/features/fines/pages/FineCreatePage.vue') },
       // B5.4 (Sam): every KHQR + cash payment
       { path: 'payments', name: 'fine-payments', component: () => import('@/features/fines/pages/PaymentHistoryPage.vue') },
+      // 05/12: cashier (type any amount → KHQR)
+      { path: 'counter', name: 'fine-counter', component: () => import('@/features/fines/pages/CounterPage.vue') },
       { path: 'history', redirect: '/fines' },
       { path: 'report', redirect: '/reports/fine' },
       { path: ':id', name: 'fine-detail', component: () => import('@/features/fines/pages/FineDetailPage.vue') },

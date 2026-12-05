@@ -117,7 +117,7 @@ import {
   CpuChipIcon, SparklesIcon, QrCodeIcon, BellIcon, CalendarDaysIcon,
   DocumentTextIcon, UserGroupIcon,
   ArrowRightOnRectangleIcon, ClockIcon, UserCircleIcon,
-  XMarkIcon, ReceiptPercentIcon, IdentificationIcon, ArrowLeftEndOnRectangleIcon, ShieldCheckIcon,
+  XMarkIcon, ReceiptPercentIcon, CalculatorIcon, IdentificationIcon, ArrowLeftEndOnRectangleIcon, ShieldCheckIcon,
 } from '@heroicons/vue/24/outline'
 import SidebarLink from './SidebarLink.vue'
 import { useAuthStore } from '@/features/auth/store/authStore'
@@ -160,6 +160,7 @@ const coreMenus = computed(() => [
 
   { name: t('sidebar.menu.fines'),          path: '/fines',           icon: BanknotesIcon,           color: 'orange',  permission: ['admin', 'librarian'] },
   { name: t('sidebar.menu.payments'),       path: '/fines/payments',  icon: ReceiptPercentIcon,           color: 'orange',  permission: ['admin', 'librarian'] },
+  { name: t('sidebar.menu.counter'),        path: '/fines/counter',   icon: CalculatorIcon,               color: 'emerald', permission: ['admin', 'librarian'] },
   { name: t('sidebar.menu.myFines'),        path: '/my-fines',        icon: BanknotesIcon,           color: 'orange',  permission: ['member'] },
   { name: t('sidebar.menu.myCard'),         path: '/my-card',         icon: IdentificationIcon,      color: 'emerald', permission: ['member'] },
   { name: t('sidebar.menu.visits'),         path: '/visits',          icon: ArrowLeftEndOnRectangleIcon, color: 'teal', permission: ['admin', 'librarian'] },

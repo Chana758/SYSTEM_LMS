@@ -264,7 +264,7 @@ import { formatMoney, formatIn } from '@/utils/currencyHelper'
 const { t } = useI18n()
 
 const statuses = ['paid', 'pending', 'refunded', 'expired', 'failed', 'cancelled']
-const purposes = ['fine', 'deposit', 'deposit_refund']
+const purposes = ['fine', 'deposit', 'deposit_refund', 'counter']
 const inputCls =
   'w-full min-w-0 border border-slate-300 dark:border-white/15 rounded-xl py-3 sm:py-2.5 text-base sm:text-xs font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:outline-emerald-600 shadow-2xs'
 

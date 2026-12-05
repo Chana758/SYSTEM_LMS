@@ -39,6 +39,7 @@
     "payments": "Payment history",
     "myCard": "My card",
     "visits": "Library visits",
-    "loginLogs": "Login history"
+    "loginLogs": "Login history",
+    "counter": "Cashier"
   }
 }

@@ -155,7 +155,8 @@
       "fine": "Fine",
       "deposit": "Deposit",
       "deposit_refund": "Deposit refund",
-      "ebook_rental": "E-book rental"
+      "ebook_rental": "E-book rental",
+      "counter": "Cashier"
     },
     "loading": "Loading...",
     "emptyHint": "When members pay a fine or deposit by KHQR, or in cash at the desk, it shows up here.",
@@ -306,5 +307,13 @@
     "payNow": "Paying now {amount}",
     "left": "left {amount}",
     "rule": "Amount must be 100៛ to {max} (whole Riel)"
+  },
+  "counter": {
+    "title": "Cashier",
+    "subtitle": "Type an amount and let the customer scan the KHQR — photocopies, printing, a lost card… also a cheap way to test real payments with 100៛.",
+    "note": "Note (e.g. Photocopy) — shown in the bank app (Latin letters)",
+    "charge": "Make KHQR · {amount}",
+    "recent": "Today",
+    "min": "At least 100៛ (about $0.03)"
   }
 }

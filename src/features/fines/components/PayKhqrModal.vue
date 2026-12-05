@@ -118,6 +118,8 @@ const props = defineProps({
   currency: { type: String, default: '' },
   // 05/12: part payment of a fine (Riel); null = the whole fine
   amount: { type: Number, default: null },
+  // 05/12: cashier — any amount typed by staff: { amountKhr, note }
+  counter: { type: Object, default: null },
 })
 const emit = defineEmits(['close', 'paid'])
 
@@ -189,7 +191,9 @@ async function start() {
   qrImage.value = null
   deeplink.value = null
   try {
-    const { data } = props.fine
+    const { data } = props.counter
+      ? await paymentService.counter(props.counter.amountKhr, currency.value, props.counter.note)
+      : props.fine
       ? await paymentService.payFineByKhqr(props.fine.id, currency.value, props.amount)
       : await paymentService.payDepositByKhqr(props.depositMemberId, currency.value)
     apply(data)
