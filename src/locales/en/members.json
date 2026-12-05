@@ -59,7 +59,8 @@
     "hasSchoolCardHint": "Its QR (student ID) works at the kiosk and desk, so no library card is needed. Needs a student ID.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "limitFromType": "Set by the membership type ({n} books). Change it in Settings → Membership types."
+    "limitFromType": "Set by the membership type ({n} books). Change it in Settings → Membership types.",
+    "emergencyPlaceholder": "Phone e.g. 012345681"
   },
   "detail": {
     "backToMembers": "Back to Members",

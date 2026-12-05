@@ -116,12 +116,14 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
         <label :for="id('phone')" :class="labelCls">{{ t('members.form.phoneNumber') }}</label>
-        <input :id="id('phone')" v-model="form.phone" type="tel" inputmode="tel" :class="inputCls" />
+        <input :id="id('phone')" v-model="form.phone" type="tel" inputmode="tel" maxlength="20" :class="[inputCls, errs.phone ? errBorder : '']" />
+        <p v-if="errs.phone" class="text-rose-500 text-xs font-semibold mt-1">{{ errs.phone }}</p>
       </div>
 
       <div>
         <label :for="id('identity')" :class="labelCls">{{ t('members.form.identityCardNo') }}</label>
-        <input :id="id('identity')" v-model="form.identity_card_no" type="text" :class="inputCls" />
+        <input :id="id('identity')" v-model="form.identity_card_no" type="text" maxlength="30" :class="[inputCls, errs.identity_card_no ? errBorder : '']" />
+        <p v-if="errs.identity_card_no" class="text-rose-500 text-xs font-semibold mt-1">{{ errs.identity_card_no }}</p>
       </div>
     </div>
 
@@ -162,7 +164,9 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
         <label :for="id('emergency')" :class="labelCls">{{ t('members.form.emergencyContact') }}</label>
-        <input :id="id('emergency')" v-model="form.emergency_contact" type="text" :class="inputCls" />
+        <!-- A phone number (the database keeps 20 characters) -->
+        <input :id="id('emergency')" v-model="form.emergency_contact" type="tel" inputmode="tel" maxlength="20" :placeholder="t('members.form.emergencyPlaceholder')" :class="[inputCls, errs.emergency_contact ? errBorder : '']" />
+        <p v-if="errs.emergency_contact" class="text-rose-500 text-xs font-semibold mt-1">{{ errs.emergency_contact }}</p>
       </div>
 
       <div v-if="isEdit">
@@ -178,10 +182,15 @@
     <!-- Address -->
     <div>
       <label :for="id('address')" :class="labelCls">{{ t('members.form.address') }}</label>
-      <textarea :id="id('address')" v-model="form.address" rows="2" :class="inputCls"></textarea>
+      <textarea :id="id('address')" v-model="form.address" rows="2" maxlength="255" :class="[inputCls, errs.address ? errBorder : '']"></textarea>
+      <p v-if="errs.address" class="text-rose-500 text-xs font-semibold mt-1">{{ errs.address }}</p>
     </div>
 
     <p v-if="errs.general" class="text-rose-500 text-xs font-semibold">{{ errs.general }}</p>
+    <!-- Any other server message, so pressing the button never looks like it "did nothing" -->
+    <ul v-if="otherErrors.length" class="rounded-xl border border-rose-200 dark:border-rose-400/30 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 space-y-0.5">
+      <li v-for="e in otherErrors" :key="e">• {{ e }}</li>
+    </ul>
 
     <!-- Action Buttons: stacked + full width on phones, inline on larger screens -->
     <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-slate-200 dark:border-white/10">
@@ -255,7 +264,15 @@ const form = reactive({
 
 // Client-side errors merged with server errors
 const localErrors = reactive({})
-const errs = computed(() => ({ ...props.errors, ...localErrors }))
+const errs = computed(() => {
+  // Laravel sends arrays (["message"]); the template wants one string per field
+  const flat = {}
+  for (const [k, v] of Object.entries({ ...props.errors, ...localErrors })) flat[k] = Array.isArray(v) ? v[0] : v
+  return flat
+})
+const SHOWN = ['name', 'email', 'password', 'password_confirmation', 'name_en', 'student_id', 'date_of_birth', 'membership_type',
+  'max_borrow_limit', 'general', 'phone', 'identity_card_no', 'emergency_contact', 'address']
+const otherErrors = computed(() => Object.entries(errs.value).filter(([k, v]) => v && !SHOWN.includes(k)).map(([, v]) => v))
 
 const submitLabel = computed(() => {
   if (props.loading) return t('members.form.saving')
