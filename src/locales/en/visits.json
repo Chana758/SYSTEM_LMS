@@ -52,7 +52,8 @@
     "renews": "New QR in {s} s",
     "hint": "Show this QR at the door scanner or the desk. It changes every minute, so a screenshot will not work.",
     "validUntil": "Member until {date}",
-    "myVisits": "My library visits"
+    "myVisits": "My library visits",
+    "back": "Back"
   },
   "page": {
     "title": "Library visits",

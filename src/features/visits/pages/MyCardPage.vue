@@ -1,6 +1,10 @@
 <template>
   <!-- B4.2 / B9.2 (Sam): digital library card. The QR changes every minute so a screenshot stops working. -->
   <div class="max-w-md mx-auto p-4 sm:p-6 space-y-5">
+    <button type="button" @click="goBack"
+      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+      ← {{ t('visits.card.back') }}
+    </button>
     <AccountStepsCard />
     <div class="rounded-3xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white p-6 shadow-lg">
       <div class="flex items-center gap-4">
@@ -45,11 +49,19 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import QrcodeVue from 'qrcode.vue'
 import AccountStepsCard from '@/features/members/components/AccountStepsCard.vue'
 import { visitService } from '../services/visitService'
 
 const { t } = useI18n()
+const router = useRouter()
+
+// Back to where the member came from (e.g. "Open my card" on the profile), else the profile
+function goBack() {
+  if (window.history.state?.back) return router.back()
+  router.push({ name: 'my-profile' })
+}
 const card = ref(null)
 const visits = ref([])
 const error = ref('')
