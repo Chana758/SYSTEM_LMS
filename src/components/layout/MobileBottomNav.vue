@@ -1,7 +1,7 @@
 <template>
   <nav
-    class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-white/10
-           bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
+    class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t-2 border-amber-400/70
+           bg-green-900 dark:bg-slate-900 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
     style="padding-bottom: env(safe-area-inset-bottom);"
   >
     <div class="grid grid-cols-5 h-16">
@@ -11,23 +11,22 @@
         :to="item.path"
         class="relative flex flex-col items-center justify-center gap-0.5 transition-colors"
         :class="isActive(item.path)
-          ? 'text-green-800 dark:text-amber-300'
-          : 'text-slate-400 dark:text-slate-500'"
+          ? 'text-amber-300'
+          : 'text-green-100/60 active:text-white'"
       >
-        <span
-          v-if="isActive(item.path)"
-          class="absolute top-0 h-0.5 w-8 rounded-b-full bg-amber-400"
-        ></span>
-        <component :is="item.icon" class="w-6 h-6" />
+        <span class="flex items-center justify-center w-12 h-7 rounded-full transition-colors"
+          :class="isActive(item.path) ? 'bg-amber-400/20' : ''">
+          <component :is="item.icon" class="w-6 h-6" />
+        </span>
         <span class="text-[10px] font-bold leading-none truncate max-w-full px-1">{{ item.name }}</span>
       </router-link>
 
       <button
         type="button"
-        class="flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 cursor-pointer"
+        class="flex flex-col items-center justify-center gap-0.5 text-green-100/60 active:text-white cursor-pointer"
         @click="$emit('more')"
       >
-        <Bars3Icon class="w-6 h-6" />
+        <span class="flex items-center justify-center w-12 h-7"><Bars3Icon class="w-6 h-6" /></span>
         <span class="text-[10px] font-bold leading-none">{{ t('sidebar.more') }}</span>
       </button>
     </div>

@@ -1,6 +1,6 @@
 <template>
   <header
-    class="h-16 lg:h-[72px] pl-3.5 pr-2.5 sm:px-6 flex items-center gap-2 sm:gap-4 sticky top-0 z-20 w-full shadow-sm transition-colors duration-300
+    class="h-[calc(4rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] lg:h-[72px] lg:pt-0 pl-3.5 pr-2.5 sm:px-6 flex items-center gap-2 sm:gap-4 sticky top-0 z-20 w-full shadow-sm transition-colors duration-300
            border-b-2 border-amber-400/70 dark:border-amber-400/70
            bg-green-900 dark:bg-slate-900"
   >
