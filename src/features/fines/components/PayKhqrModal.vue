@@ -10,9 +10,13 @@
       </div>
 
       <!-- ៛ / $: which currency the QR charges (also changes how amounts are shown) -->
-      <div v-if="state !== 'paid'" class="flex p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+      <!-- Only one currency possible (the library account is in Riel): no switch, just a hint -->
+      <p v-if="state !== 'paid' && khqrCurrencies.length === 1" class="rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-400/20 px-3 py-2 text-[11px] font-semibold text-sky-800 dark:text-sky-200">
+        💡 {{ t('fines.khqr.oneCurrencyHint') }}
+      </p>
+      <div v-else-if="state !== 'paid'" class="flex p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
         <button
-          v-for="c in ['KHR', 'USD']"
+          v-for="c in khqrCurrencies"
           :key="c"
           type="button"
           :disabled="state === 'loading'"
@@ -123,7 +127,9 @@ const isStaff = computed(() => ['admin', 'librarian'].includes(authStore.role))
 
 // Starts with the top-bar choice; switching here regenerates the QR and updates the top bar too
 const currencyStore = useCurrencyStore()
-const currency = ref(props.currency || currencyStore.currency)
+const khqrCurrencies = computed(() => currencyStore.khqrCurrencies)
+const pick = (c) => (khqrCurrencies.value.includes(c) ? c : khqrCurrencies.value[0])
+const currency = ref(pick(props.currency || currencyStore.currency))
 const rate = computed(() => payment.value?.exchange_rate || currencyStore.rate)
 
 function changeCurrency(c) {
@@ -174,6 +180,8 @@ function apply(data) {
 }
 
 async function start() {
+  if (!currencyStore.loaded) await currencyStore.loadConfig()
+  currency.value = pick(currency.value)
   stopPolling()
   state.value = 'loading'
   qrImage.value = null

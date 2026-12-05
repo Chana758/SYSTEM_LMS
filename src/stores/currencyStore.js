@@ -14,6 +14,8 @@ export const useCurrencyStore = defineStore('currency', {
     rielOnly: false,
     rate: Number(localStorage.getItem('exchange_rate')) || 4100, // Riel per 1 USD
     loaded: false,
+    // Currencies a KHQR can be made in (the bank account may take only Riel)
+    khqrCurrencies: ['KHR', 'USD'],
   }),
 
   getters: {
@@ -40,6 +42,7 @@ export const useCurrencyStore = defineStore('currency', {
         this.rate = Number(data.exchange_rate) || this.rate
         localStorage.setItem('exchange_rate', String(this.rate))
         if (!read() && !this.rielOnly && data.default_currency) this.currency = data.default_currency
+        if (Array.isArray(data.khqr_currencies) && data.khqr_currencies.length) this.khqrCurrencies = data.khqr_currencies
       } catch {
         // keep the last known rate
       } finally {
