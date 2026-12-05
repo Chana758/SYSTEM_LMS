@@ -16,6 +16,15 @@ export default [
     ],
   },
   {
+    // 05/12: QR posters for self sign-up (door, desk, Facebook)
+    path: '/register-qr',
+    component: () => import('@/layouts/AdminLayout.vue'),
+    meta: { middleware: 'auth', roles: ['admin', 'librarian'] },
+    children: [
+      { path: '', name: 'register-qr', component: () => import('@/features/visits/pages/RegisterQrPage.vue') },
+    ],
+  },
+  {
     path: '/my-card',
     component: () => import('@/layouts/AdminLayout.vue'),
     meta: { middleware: 'auth', roles: ['member'] },

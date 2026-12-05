@@ -264,5 +264,27 @@
     "MEMBER_INACTIVE": "Membership switched off",
     "MEMBERSHIP_EXPIRED": "Membership expired",
     "SELF_PIN_LOCKED": "PIN locked"
+  },
+  "registerQr": {
+    "button": "Sign-up QR",
+    "back": "Back",
+    "title": "Self sign-up QR",
+    "subtitle": "Students or outside readers scan with their phone and sign up by themselves. Print for the door/desk or download a picture for Facebook/Telegram.",
+    "address": "Address the phones will open",
+    "localWarning": "Phones cannot open localhost. For testing: run npm run dev and use the Mac's Wi-Fi IP (phone on the same Wi-Fi). For real use: put the real domain (e.g. https://library.school.edu.kh).",
+    "lanHint": "This address only works for phones on the same Wi-Fi as the Mac (testing). For Facebook, use the real domain after deployment.",
+    "everyone": "For everyone",
+    "everyoneHint": "Students/staff and outside readers (they choose on the page).",
+    "external": "For outside readers",
+    "externalHint": "\"Outside\" pre-selected — good for Facebook posts.",
+    "print": "Print A4 poster",
+    "download": "Download picture",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "posterTitle": "Join the library",
+    "posterSub": "Scan with your phone camera — free, 1 minute",
+    "step1": "Scan the QR with your phone camera",
+    "step2": "Fill in name, e-mail, phone, password and type the code from your e-mail",
+    "step3": "Open \"My card\" and scan it at the door to come in — to borrow books, visit the desk once"
   }
 }
