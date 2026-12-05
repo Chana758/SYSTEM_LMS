@@ -3,8 +3,8 @@ import apiClient from '@/api/axios'
 // B5.1-B5.4 (Sam): KHQR payments
 export const paymentService = {
   // Start (or reuse) a KHQR for one unpaid fine. Amount is decided by the server.
-  payFineByKhqr(fineId, currency = 'KHR') {
-    return apiClient.post(`/fines/${fineId}/khqr`, { currency })
+  payFineByKhqr(fineId, currency = 'KHR', amount = null) {
+    return apiClient.post(`/fines/${fineId}/khqr`, amount ? { currency, amount } : { currency })
   },
   // B6.2: deposit of an external member (own, or staff at the desk)
   payDepositByKhqr(memberId, currency = 'KHR') {

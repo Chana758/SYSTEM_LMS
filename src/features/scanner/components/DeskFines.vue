@@ -10,7 +10,7 @@
 
     <PayFineModal v-if="payTarget" :fine="payTarget" :processing="paymentStore.processing" :error="paymentStore.errors.general || ''"
       @confirm="confirmPay" @khqr="openKhqr" @cancel="payTarget = null" />
-    <PayKhqrModal v-if="khqrTarget" :fine="khqrTarget" :currency="khqrCurrency" @close="khqrTarget = null; done()" @paid="done" />
+    <PayKhqrModal v-if="khqrTarget" :fine="khqrTarget" :currency="khqrCurrency" :amount="khqrAmount" @close="khqrTarget = null; done()" @paid="done" />
     <ReceiptModal v-if="receiptId" :payment-id="receiptId" @close="receiptId = null; done()" />
   </div>
 </template>
@@ -37,6 +37,7 @@ const fines = ref([])
 const payTarget = ref(null)
 const khqrTarget = ref(null)
 const khqrCurrency = ref('KHR')
+const khqrAmount = ref(null) // part payment (Riel) or null
 const receiptId = ref(null)
 
 async function load() {
@@ -53,8 +54,9 @@ function openPay(f) {
   paymentStore.errors = {}
   payTarget.value = f
 }
-function openKhqr(currency = 'KHR') {
+function openKhqr(currency = 'KHR', amount = null) {
   khqrCurrency.value = currency
+  khqrAmount.value = amount
   khqrTarget.value = payTarget.value
   payTarget.value = null
 }

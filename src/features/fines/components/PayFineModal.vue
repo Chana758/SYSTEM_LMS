@@ -23,6 +23,29 @@
         <div class="rounded-xl border-2 border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-800 p-4 text-center">
           <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ t('fines.amountDue') }}</p>
           <p class="mt-1 text-4xl font-black leading-none text-slate-900 dark:text-white">{{ amount }}</p>
+          <p v-if="partial && partValid" class="mt-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            {{ t('fines.part.payNow', { amount: formatMoney(part) }) }} · {{ t('fines.part.left', { amount: formatMoney(owed - part) }) }}
+          </p>
+        </div>
+
+        <!-- 05/12: pay part now (cash or KHQR); the rest stays an unpaid fine -->
+        <div class="rounded-xl border border-slate-200 dark:border-white/10 p-3 space-y-2">
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+            <input v-model="partial" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            {{ t('fines.part.toggle') }}
+          </label>
+          <div v-if="partial" class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <input v-model.number="part" type="number" min="100" :max="owed - 100" step="100" inputmode="numeric"
+                class="flex-1 min-w-0 h-11 rounded-xl border-2 border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 text-lg font-black text-right outline-none focus:border-emerald-600" />
+              <span class="text-sm font-black text-slate-500">៛</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button v-for="q in quick" :key="q" type="button" @click="part = q"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/10 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-50 dark:hover:bg-white/5">{{ formatMoney(q) }}</button>
+            </div>
+            <p v-if="!partValid" class="text-[11px] font-bold text-rose-600">{{ t('fines.part.rule', { max: formatMoney(owed - 100) }) }}</p>
+          </div>
         </div>
 
         <!-- Payment method: tap to choose (Cash is preselected) -->
@@ -59,7 +82,7 @@
         </div>
 
         <!-- Cash: how much ៛ / $ was handed over, change in ៛ -->
-        <CashInput v-if="method === 'cash'" v-model="cash" :amount-khr="Number(fine.amount) || 0" />
+        <CashInput v-if="method === 'cash'" v-model="cash" :amount-khr="chargeNow" />
 
         <!-- Server error (e.g. already paid) -->
         <p v-if="error" class="text-xs font-bold text-rose-500 dark:text-rose-400">{{ error }}</p>
@@ -75,8 +98,8 @@
           </button>
           <button
             type="button"
-            :disabled="processing || (method === 'cash' && !cash.valid)"
-            @click="method === 'khqr' ? emit('khqr', khqrCurrency) : emit('confirm', method, cash)"
+            :disabled="processing || (method === 'cash' && !cash.valid) || (partial && !partValid)"
+            @click="method === 'khqr' ? emit('khqr', khqrCurrency, partAmount) : emit('confirm', method, { ...cash, amount: partAmount })"
             class="flex-1 bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white py-3 sm:py-2.5 rounded-xl text-xs font-extrabold disabled:opacity-50 transition-colors shadow-sm"
           >
             {{ processing ? t('fines.processing') : t('fines.confirmPaymentBtn') }}
@@ -115,6 +138,15 @@ const cash = ref({ received_khr: 0, received_usd: 0, change_in: 'KHR', valid: tr
 const khqrCurrency = ref(useCurrencyStore().currency)
 
 const amount = computed(() => formatMoney(props.fine.amount))
+
+// Part payment: whole Riel, at least 100៛, and something must be left (else it is a full payment)
+const owed = computed(() => Number(props.fine.amount) || 0)
+const partial = ref(false)
+const part = ref(Math.max(100, Math.round(owed.value / 2 / 100) * 100))
+const partValid = computed(() => Number.isInteger(part.value) && part.value >= 100 && part.value <= owed.value - 100)
+const partAmount = computed(() => (partial.value && partValid.value ? part.value : null))
+const chargeNow = computed(() => partAmount.value ?? owed.value)
+const quick = computed(() => [1000, 2000, 5000, 10000].filter((q) => q <= owed.value - 100))
 const memberName = computed(() => props.fine.borrow?.member?.user?.name || '')
 const bookTitle = computed(() => props.fine.borrow?.book_copy?.book?.title || '')
 

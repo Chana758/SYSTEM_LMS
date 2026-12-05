@@ -300,5 +300,11 @@
     "waive": "A librarian may waive fines up to",
     "moreRules": "Fine per day and deposit are set per membership type:",
     "typesLink": "Membership types →"
+  },
+  "part": {
+    "toggle": "Pay part now (the rest stays a fine)",
+    "payNow": "Paying now {amount}",
+    "left": "left {amount}",
+    "rule": "Amount must be 100៛ to {max} (whole Riel)"
   }
 }
