@@ -28,6 +28,8 @@ function setDarkClass(isDark) {
   const root = document.documentElement
   root.classList.toggle('dark', isDark)
   root.style.colorScheme = isDark ? 'dark' : 'light'
+  // Browser bar / status bar colour follows the app bar (green, or slate in dark mode)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0f172a' : '#14532d')
 }
 
 // When the OS switches between light and dark, follow it only if the theme is 'system'

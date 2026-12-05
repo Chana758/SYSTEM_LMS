@@ -2,3 +2,13 @@
 
 /* Make every dark: class follow the .dark class on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Phone browsers paint the area under the status bar (and the overscroll) with the page
+   background: make it the app's green so the top looks like one app bar, not a white strip.
+   Every page draws its own background on top of this. */
+html {
+  background-color: var(--color-green-900);
+}
+html.dark {
+  background-color: var(--color-slate-900);
+}
