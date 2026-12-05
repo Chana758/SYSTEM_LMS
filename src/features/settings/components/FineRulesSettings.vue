@@ -8,12 +8,13 @@
     <div v-if="!form" class="py-8"><div class="w-7 h-7 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div></div>
 
     <form v-else @submit.prevent="save" class="space-y-4">
-      <div class="flex items-center justify-between gap-4 py-2 border-b border-gray-100 dark:border-white/5">
-        <div>
-          <p class="text-sm font-medium text-gray-700 dark:text-slate-300">⏰ {{ t('fines.reasonOverdue') }}</p>
-          <p class="text-xs text-gray-400">{{ t('fines.rules.overdueHint') }}</p>
+      <!-- Overdue: per day, one amount per membership type (same value as on Membership types) -->
+      <div class="py-2 border-b border-gray-100 dark:border-white/5 space-y-2">
+        <p class="text-sm font-medium text-gray-700 dark:text-slate-300">⏰ {{ t('fines.reasonOverdue') }} <span class="text-xs font-normal text-gray-400">· {{ t('fines.rules.perDay') }}</span></p>
+        <div v-for="o in form.overdue" :key="o.code" class="flex items-center justify-between gap-4">
+          <span class="text-xs text-gray-500">{{ o.label || o.code }}<span v-if="!o.is_active" class="ml-1 text-gray-400">({{ t('fines.rules.inactive') }})</span></span>
+          <div class="flex items-center gap-2"><input v-model.number="o.fine_per_day" type="number" min="0" step="100" :class="num" /><span :class="unit">៛/{{ t('fines.rules.day') }}</span></div>
         </div>
-        <router-link :to="{ name: 'settings.membership-types' }" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 underline whitespace-nowrap">{{ t('fines.accounts.typesLink') }}</router-link>
       </div>
 
       <div class="flex items-center justify-between gap-4 py-2 border-b border-gray-100 dark:border-white/5">
@@ -73,7 +74,7 @@ const unit = 'text-sm font-bold text-gray-500'
 
 async function load() {
   const { data } = await apiClient.get('/fine-rules')
-  form.value = { ...data, others: (data.others || []).map((o) => ({ ...o })) }
+  form.value = { ...data, others: (data.others || []).map((o) => ({ ...o })), overdue: (data.overdue || []).map((o) => ({ ...o })) }
 }
 
 async function save() {
@@ -81,7 +82,7 @@ async function save() {
   error.value = ''
   try {
     const { data } = await apiClient.put('/fine-rules', form.value)
-    form.value = { ...data.rules, others: data.rules.others.map((o) => ({ ...o })) }
+    form.value = { ...data.rules, others: data.rules.others.map((o) => ({ ...o })), overdue: (data.rules.overdue || []).map((o) => ({ ...o })) }
     toast.success(data.message)
   } catch (e) {
     const d = e.response?.data

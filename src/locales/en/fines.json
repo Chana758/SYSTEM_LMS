@@ -322,6 +322,9 @@
     "labelPh": "e.g. Lost library card",
     "add": "Add a problem",
     "remove": "Remove",
-    "pick": "Fine type (from fine rules)"
+    "pick": "Fine type (from fine rules)",
+    "perDay": "per day, by membership type",
+    "day": "day",
+    "inactive": "off"
   }
 }
