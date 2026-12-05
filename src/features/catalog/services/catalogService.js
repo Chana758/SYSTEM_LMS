@@ -23,8 +23,8 @@ export const catalogService = {
   deleteBook(id) {
     return apiClient.delete(ENDPOINTS.BOOKS.DELETE(id))
   },
-  addCopies(id, quantity) {
-    return apiClient.post(ENDPOINTS.BOOKS.ADD_COPIES(id), { quantity })
+  addCopies(id, quantity, barcodes = null) {
+    return apiClient.post(ENDPOINTS.BOOKS.ADD_COPIES(id), barcodes?.length ? { barcodes } : { quantity })
   },
 
   // ★ Smart features

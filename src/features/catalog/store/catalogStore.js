@@ -133,12 +133,13 @@ export const useCatalogStore = defineStore('catalog', {
 
     // ---- Book copies ----
 
-    async addCopies(id, quantity) {
+    async addCopies(id, quantity, barcodes = null) {
       try {
-        const { data } = await catalogService.addCopies(id, quantity)
+        const { data } = await catalogService.addCopies(id, quantity, barcodes)
         return { success: true, message: data.message, data: data.book }
       } catch (e) {
-        return { success: false, message: e.response?.data?.message || 'Failed to add copies' }
+        const res = e.response?.data
+        return { success: false, message: (res?.errors && Object.values(res.errors)[0]?.[0]) || res?.message || 'Failed to add copies' }
       }
     },
 

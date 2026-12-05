@@ -157,5 +157,36 @@
     "status_archived": "ទុកស្តុក"
   },
   "browseTitle": "រកមើលសៀវភៅ",
-  "browseSubtitle": "ស្វែងរកសៀវភៅ មើលថានៅលើធ្នើឬអត់ ហើយកក់ទុក។"
+  "browseSubtitle": "ស្វែងរកសៀវភៅ មើលថានៅលើធ្នើឬអត់ ហើយកក់ទុក។",
+  "labels": {
+    "button": "Print ស្លាកបាកូដ",
+    "title": "Print ស្លាកបាកូដ",
+    "subtitle": "ស្លាកស្ទីគ័រសម្រាប់បិទលើសៀវភៅ៖ បាកូដ (ម៉ាស៊ីនស្កេន USB) + QR (កាមេរ៉ា) + ចំណងជើង + ទីតាំង។",
+    "unprintedCount": "{n} ច្បាប់មិនទាន់មានស្លាក",
+    "search": "ស្វែងរក",
+    "searchPlaceholder": "ចំណងជើង ឬបាកូដ…",
+    "onlyUnprinted": "តែមិនទាន់ Print",
+    "sheet": "ក្រដាសស្ទីគ័រ",
+    "startAt": "ចាប់ពីស្លាកទី",
+    "withQr": "មាន QR",
+    "allBooks": "សៀវភៅទាំងអស់",
+    "selected": "បានជ្រើស {n}/{total}",
+    "print": "Print {n} ស្លាក ({pages} សន្លឹក)",
+    "empty": "រកមិនឃើញច្បាប់ចម្លង",
+    "emptyUnprinted": "គ្រប់ច្បាប់ចម្លងមានស្លាករួចហើយ ✓",
+    "notPrinted": "មិនទាន់ Print",
+    "confirmPrinted": "ស្លាក {n} បាន Print ត្រឹមត្រូវហើយឬនៅ? បើត្រូវ វានឹងចេញពីបញ្ជី «មិនទាន់ Print»។",
+    "yesPrinted": "ត្រូវហើយ Print រួច",
+    "notYet": "មិនទាន់ / Print ម្តងទៀត",
+    "marked": "បានកត់ {n} ស្លាកថា Print រួច",
+    "popupBlocked": "Browser បិទ Pop-up។ សូមអនុញ្ញាត Pop-up សម្រាប់ទំព័រនេះ។",
+    "printForBook": "Print ស្លាក",
+    "modeNew": "បង្កើតបាកូដថ្មី",
+    "modeExisting": "សៀវភៅមានបាកូដស្រាប់",
+    "existingHint": "ស្កេនបាកូដដែលបិទលើសៀវភៅរួចហើយ (ឧ. ពីប្រព័ន្ធចាស់) ម្តងមួយក្បាល ហើយចុចបន្ថែម — មិនចាំបាច់ Print ស្លាកថ្មីទេ។",
+    "scanPlaceholder": "ស្កេន ឬវាយបាកូដ ហើយចុច Enter…",
+    "addExisting": "បន្ថែម {n} ច្បាប់ចម្លង",
+    "barcodeField": "បាកូដ",
+    "barcodeFieldHint": "ប្តូរបាន បើសៀវភៅមានស្លាកបាកូដស្រាប់ (ឧ. ពីប្រព័ន្ធចាស់)។"
+  }
 }

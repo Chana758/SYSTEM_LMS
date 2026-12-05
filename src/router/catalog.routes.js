@@ -16,6 +16,13 @@ export default [
         meta: { roles: ['admin', 'librarian'] },
       },
       {
+        // 05/12: barcode stickers for copies
+        path: 'labels',
+        name: 'book-labels',
+        component: () => import('@/features/catalog/pages/LabelPrintPage.vue'),
+        meta: { roles: ['admin', 'librarian'] },
+      },
+      {
         path: ':id',
         name: 'book-detail',
         component: () => import('@/features/catalog/pages/BookDetailPage.vue'),

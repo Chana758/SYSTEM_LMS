@@ -105,7 +105,25 @@
     <div v-if="canManage" :class="card">
       <h2 class="font-serif text-lg font-black text-slate-900 dark:text-white mb-1">{{ t('catalog.detail.addCopies') }}</h2>
       <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">{{ t('catalog.detail.addCopiesSubtitle') }}</p>
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <!-- 05/12: new copies (barcodes made here, stickers to print) or books that already carry a barcode sticker -->
+      <div class="inline-flex rounded-xl bg-slate-100 dark:bg-white/5 p-1 mb-3 text-xs font-bold">
+        <button type="button" @click="addMode = 'new'" class="px-3 py-1.5 rounded-lg cursor-pointer" :class="addMode === 'new' ? 'bg-white dark:bg-slate-800 shadow-2xs text-slate-900 dark:text-white' : 'text-slate-500'">{{ t('catalog.labels.modeNew') }}</button>
+        <button type="button" @click="addMode = 'existing'" class="px-3 py-1.5 rounded-lg cursor-pointer" :class="addMode === 'existing' ? 'bg-white dark:bg-slate-800 shadow-2xs text-slate-900 dark:text-white' : 'text-slate-500'">{{ t('catalog.labels.modeExisting') }}</button>
+      </div>
+      <div v-if="addMode === 'existing'" class="space-y-2">
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ t('catalog.labels.existingHint') }}</p>
+        <input v-model.trim="scanInput" @keydown.enter.prevent="addScanned" :placeholder="t('catalog.labels.scanPlaceholder')"
+          class="border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900/60 rounded-xl px-4 py-2.5 w-full text-sm font-mono text-slate-800 dark:text-slate-100 focus:outline-emerald-600" />
+        <div v-if="scanned.length" class="flex flex-wrap gap-1.5">
+          <span v-for="(b, i) in scanned" :key="b" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/10 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-100">
+            {{ b }} <button type="button" @click="scanned.splice(i, 1)" class="text-slate-400 hover:text-rose-600 cursor-pointer">✕</button>
+          </span>
+        </div>
+        <button @click="handleAddExisting" :disabled="store.loading || !scanned.length" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider disabled:opacity-50 cursor-pointer">
+          {{ t('catalog.labels.addExisting', { n: scanned.length }) }}
+        </button>
+      </div>
+      <div v-else class="flex flex-col sm:flex-row sm:items-center gap-3">
         <input v-model.number="addQty" type="number" min="1" class="border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900/60 rounded-xl px-4 py-2.5 w-full sm:w-32 text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-emerald-600 dark:focus:outline-emerald-400 shadow-2xs" />
         <button @click="handleAddCopies" :disabled="store.loading" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider disabled:opacity-50 transition-all shadow-sm cursor-pointer">
           {{ t('catalog.detail.addCopiesBtn') }}
@@ -123,9 +141,15 @@
           <h2 class="font-serif text-lg font-black text-slate-900 dark:text-white">{{ t('catalog.detail.physicalCopies') }}</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ t('catalog.detail.physicalCopiesSubtitle') }}</p>
         </div>
-        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-black whitespace-nowrap flex-shrink-0">
-          {{ store.currentBook.book_copies?.length || 0 }} {{ t('catalog.detail.total') }}
-        </span>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <router-link v-if="canManage" :to="{ name: 'book-labels', query: { book_id: store.currentBook.id } }"
+            class="px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-xs font-black whitespace-nowrap hover:bg-emerald-50 dark:hover:bg-emerald-500/10">
+            🏷️ {{ t('catalog.labels.printForBook') }}
+          </router-link>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-black whitespace-nowrap">
+            {{ store.currentBook.book_copies?.length || 0 }} {{ t('catalog.detail.total') }}
+          </span>
+        </div>
       </div>
 
       <!-- Phone: one card per copy -->
@@ -305,6 +329,9 @@ const router = useRouter()
 const store = useCatalogStore()
 const authStore = useAuthStore()
 const addQty = ref(1)
+const addMode = ref('new')
+const scanInput = ref('')
+const scanned = ref([])
 const addCopiesMessage = ref('')
 const addCopiesSuccess = ref(false)
 const myRating = ref(0)
@@ -378,6 +405,23 @@ async function handleAddCopies() {
   if (result.success) {
     store.fetchBook(route.params.id)
     addQty.value = 1
+  }
+}
+
+// A USB scanner types the barcode and presses Enter: collect them, then add all at once
+function addScanned() {
+  const code = scanInput.value
+  scanInput.value = ''
+  if (code && !scanned.value.includes(code)) scanned.value.push(code)
+}
+
+async function handleAddExisting() {
+  const result = await store.addCopies(route.params.id, null, scanned.value)
+  addCopiesSuccess.value = result.success
+  addCopiesMessage.value = result.message
+  if (result.success) {
+    scanned.value = []
+    store.fetchBook(route.params.id)
   }
 }
 

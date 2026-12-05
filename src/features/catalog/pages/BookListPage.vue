@@ -15,6 +15,13 @@
             <RectangleStackIcon class="w-4 h-4 text-white" />
             <span>{{ t('catalog.categories') }}</span>
           </router-link>
+          <!-- 05/12: barcode stickers for copies not printed yet -->
+          <router-link
+            :to="{ name: 'book-labels' }"
+            class="inline-flex items-center gap-2 bg-white dark:bg-white/5 border border-slate-300 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-2xs"
+          >
+            🏷️ <span>{{ t('catalog.labels.button') }}</span>
+          </router-link>
           <button
             @click="openCreateModal"
             class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer"

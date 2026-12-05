@@ -13,6 +13,11 @@
       </div>
 
       <div>
+        <label :for="id('barcode')" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">{{ t('catalog.labels.barcodeField') }}</label>
+        <input :id="id('barcode')" v-model.trim="form.barcode" type="text" class="font-mono" :class="inputCls" />
+        <p class="text-[10px] text-slate-400 mt-1">{{ t('catalog.labels.barcodeFieldHint') }}</p>
+      </div>
+      <div>
         <label :for="id('shelf')" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">{{ t('catalog.copy.shelfLocation') }}</label>
         <input :id="id('shelf')" v-model="form.shelf_location" type="text" :class="inputCls" />
       </div>
@@ -71,7 +76,7 @@ const id = (name) => `${uid}-${name}`
 const inputCls = 'w-full border border-slate-300 dark:border-white/15 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm bg-white dark:bg-slate-900/60 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500'
 
 const statuses = ['available', 'damaged', 'lost', 'archived']
-const form = reactive({ status: 'available', shelf_location: '', reason: '' })
+const form = reactive({ status: 'available', shelf_location: '', reason: '', barcode: '' })
 const busy = ref(false)
 const error = ref('')
 
@@ -81,6 +86,7 @@ watch(() => [props.modelValue, props.copy], () => {
   if (!props.copy) return
   form.status = props.copy.status
   form.shelf_location = props.copy.shelf_location || ''
+  form.barcode = props.copy.barcode || ''
   form.reason = ''
   error.value = ''
 }, { immediate: true })
@@ -90,6 +96,7 @@ async function save() {
   error.value = ''
   const payload = { shelf_location: form.shelf_location || null, reason: form.reason || null }
   if (!isBorrowed.value) payload.status = form.status
+  if (form.barcode && form.barcode !== props.copy.barcode) payload.barcode = form.barcode
 
   const result = await store.updateCopy(props.copy.id, payload)
   busy.value = false

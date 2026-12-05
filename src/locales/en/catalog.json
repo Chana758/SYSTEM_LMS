@@ -157,5 +157,36 @@
     "status_archived": "Archived"
   },
   "browseTitle": "Browse Books",
-  "browseSubtitle": "Find a book, see if it is on the shelf, and reserve it."
+  "browseSubtitle": "Find a book, see if it is on the shelf, and reserve it.",
+  "labels": {
+    "button": "Print barcode labels",
+    "title": "Print barcode labels",
+    "subtitle": "Stickers for the books: barcode (USB scanner) + QR (camera) + title + shelf.",
+    "unprintedCount": "{n} copies without a label",
+    "search": "Search",
+    "searchPlaceholder": "Title or barcode…",
+    "onlyUnprinted": "Not printed only",
+    "sheet": "Sticker sheet",
+    "startAt": "Start at label",
+    "withQr": "With QR",
+    "allBooks": "All books",
+    "selected": "Selected {n}/{total}",
+    "print": "Print {n} labels ({pages} sheets)",
+    "empty": "No copies found",
+    "emptyUnprinted": "Every copy already has a label ✓",
+    "notPrinted": "Not printed",
+    "confirmPrinted": "Did the {n} labels print correctly? If yes, they leave the \"not printed\" list.",
+    "yesPrinted": "Yes, printed",
+    "notYet": "Not yet / print again",
+    "marked": "Marked {n} labels as printed",
+    "popupBlocked": "The browser blocked the pop-up. Please allow pop-ups for this page.",
+    "printForBook": "Print labels",
+    "modeNew": "Make new barcodes",
+    "modeExisting": "Books already have a barcode",
+    "existingHint": "Scan the barcode already stuck on each book (e.g. from the old system), one by one, then add — no new label needed.",
+    "scanPlaceholder": "Scan or type a barcode, then Enter…",
+    "addExisting": "Add {n} copies",
+    "barcodeField": "Barcode",
+    "barcodeFieldHint": "Change it if the book already carries a barcode sticker (e.g. from the old system)."
+  }
 }
