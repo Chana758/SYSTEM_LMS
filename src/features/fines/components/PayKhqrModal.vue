@@ -116,8 +116,6 @@ const props = defineProps({
   title: { type: String, default: '' },
   // Start with this currency (staff picked it in the pay dialog); default: the top-bar choice
   currency: { type: String, default: '' },
-  // 05/12: part payment of a fine (Riel); null = the whole fine
-  amount: { type: Number, default: null },
   // 05/12: cashier — any amount typed by staff: { amountKhr, note }
   counter: { type: Object, default: null },
 })
@@ -194,7 +192,7 @@ async function start() {
     const { data } = props.counter
       ? await paymentService.counter(props.counter.amountKhr, currency.value, props.counter.note)
       : props.fine
-      ? await paymentService.payFineByKhqr(props.fine.id, currency.value, props.amount)
+      ? await paymentService.payFineByKhqr(props.fine.id, currency.value)
       : await paymentService.payDepositByKhqr(props.depositMemberId, currency.value)
     apply(data)
     if (state.value === 'waiting') pollTimer = setInterval(poll, POLL_MS)

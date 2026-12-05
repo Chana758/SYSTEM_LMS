@@ -87,6 +87,7 @@ const REASON_KEYS = {
   other: 'fines.reasonOther',
 }
 const reasonLabel = computed(() => {
+  if (props.fine.title) return props.fine.title // rule name from Settings -> Fine rules
   const key = REASON_KEYS[props.fine.reason]
   return key ? t(key) : props.fine.reason
 })

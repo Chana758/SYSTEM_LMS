@@ -16,6 +16,15 @@
       <p class="text-xs text-gray-400 dark:text-slate-500 mt-1">A fine's borrow record can't be changed after it's created.</p>
     </div>
 
+    <!-- 05/12: choose from Settings -> Fine rules; the amount is filled in (still editable) -->
+    <div v-if="!isEdit && ruleOptions.length">
+      <label :class="labelClass">{{ t('fines.rules.pick') }}</label>
+      <select v-model="ruleKey" @change="applyRule" :class="[inputClass, 'dark:[color-scheme:dark]']">
+        <option value="">—</option>
+        <option v-for="o in ruleOptions" :key="o.key" :value="o.key">{{ o.label }}{{ o.amount ? ' · ' + o.amount.toLocaleString('en-US') + '៛' : '' }}</option>
+      </select>
+    </div>
+
     <div>
       <label :class="labelClass">
         {{ isEdit ? t('fines.form.amountUsd') : t('fines.form.amountKhr') }}
@@ -36,7 +45,7 @@
 
     <div>
       <label :class="labelClass">{{ t('fines.form.reason') }}</label>
-      <select v-model="form.reason" :class="[inputClass, 'dark:[color-scheme:dark]']">
+      <select v-model="form.reason" @change="form.title = null; ruleKey = ''" :class="[inputClass, 'dark:[color-scheme:dark]']">
         <option value="overdue">{{ t('fines.reasonOverdue') }}</option>
         <option value="damaged">{{ t('fines.reasonDamaged') }}</option>
         <option value="lost">{{ t('fines.reasonLost') }}</option>
@@ -60,7 +69,8 @@
 </template>
 
 <script setup>
-import { reactive, computed } from 'vue'
+import { reactive, computed, ref, onMounted } from 'vue'
+import apiClient from '@/api/axios'
 import { useI18n } from 'vue-i18n'
 import { validateFineForm } from '../validations/fineValidation'
 
@@ -105,6 +115,34 @@ const displayErrors = computed(() => ({ ...clientErrors, ...props.errors }))
 function firstError(e) {
   return Array.isArray(e) ? e[0] : e
 }
+
+// Fine rules from Settings (damaged, lost, and the library's own list)
+const rules = ref(null)
+const ruleKey = ref('')
+const ruleOptions = computed(() => {
+  const r = rules.value
+  if (!r) return []
+  return [
+    { key: 'damaged', label: t('fines.reasonDamaged'), amount: Number(r.damaged), reason: 'damaged' },
+    { key: 'lost', label: t('fines.reasonLost'), amount: Number(r.lost_default) + Number(r.lost_fee || 0), reason: 'lost' },
+    ...(r.others || []).map((o, i) => ({ key: 'o' + i, label: o.label, amount: Number(o.amount), reason: 'other', title: o.label })),
+  ]
+})
+function applyRule() {
+  const o = ruleOptions.value.find((x) => x.key === ruleKey.value)
+  if (!o) return
+  form.reason = o.reason
+  form.amount = o.amount
+  form.title = o.title || null
+}
+onMounted(async () => {
+  if (isEdit.value) return
+  try {
+    rules.value = (await apiClient.get('/fine-rules')).data
+  } catch {
+    rules.value = null
+  }
+})
 
 function handleSubmit() {
   Object.keys(clientErrors).forEach((k) => delete clientErrors[k])

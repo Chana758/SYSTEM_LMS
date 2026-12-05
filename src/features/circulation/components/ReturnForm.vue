@@ -95,7 +95,8 @@
 </template>
 
 <script setup>
-import { reactive, computed } from 'vue'
+import { reactive, computed, onMounted } from 'vue'
+import apiClient from '@/api/axios'
 
 const props = defineProps({
   borrow: { type: Object, required: true },
@@ -109,6 +110,19 @@ const form = reactive({
   damage_fee: 5000,   // Riel — matches the "(៛)" label on the input above
   lost_fee: 15000,
   notes: '',
+})
+
+// 05/12: start from Settings -> Fine rules (staff may still change the amount)
+onMounted(async () => {
+  try {
+    const { data: r } = await apiClient.get('/fine-rules')
+    const book = props.borrow.book_copy?.book || props.borrow.bookCopy?.book
+    const price = Number(book?.price) || 0
+    form.damage_fee = Number(r.damaged) || form.damage_fee
+    form.lost_fee = Math.round((r.lost_use_price && price >= 100 ? price : Number(r.lost_default) || 15000) + (Number(r.lost_fee) || 0))
+  } catch {
+    // keep the built-in amounts
+  }
 })
 
 const isOverdue = computed(() => new Date(props.borrow.due_date) < new Date())

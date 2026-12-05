@@ -302,12 +302,6 @@
     "moreRules": "Fine per day and deposit are set per membership type:",
     "typesLink": "Membership types →"
   },
-  "part": {
-    "toggle": "Pay part now (the rest stays a fine)",
-    "payNow": "Paying now {amount}",
-    "left": "left {amount}",
-    "rule": "Amount must be 100៛ to {max} (whole Riel)"
-  },
   "counter": {
     "title": "Cashier",
     "subtitle": "Type an amount and let the customer scan the KHQR — photocopies, printing, a lost card… also a cheap way to test real payments with 100៛.",
@@ -315,5 +309,19 @@
     "charge": "Make KHQR · {amount}",
     "recent": "Today",
     "min": "At least 100៛ (about $0.03)"
+  },
+  "rules": {
+    "title": "Fine rules",
+    "subtitle": "How much each problem costs. Used when a book comes back damaged/lost and when staff add a fine (staff can still change the amount).",
+    "overdueHint": "Per day, by membership type (student, teacher, external)",
+    "usePrice": "Use the book price (when the book has one)",
+    "noPrice": "When the book has no price",
+    "lostAmount": "Fine amount",
+    "processing": "+ processing fee for a new copy",
+    "others": "The library's other problems",
+    "labelPh": "e.g. Lost library card",
+    "add": "Add a problem",
+    "remove": "Remove",
+    "pick": "Fine type (from fine rules)"
   }
 }
