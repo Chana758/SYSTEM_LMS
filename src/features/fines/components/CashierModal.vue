@@ -56,15 +56,16 @@
               <button type="button" @click="equals" :disabled="!isSum"
                 class="col-span-3 h-12 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-2xl font-black active:scale-95 cursor-pointer disabled:opacity-40">=</button>
             </div>
-            <p class="text-[11px] text-slate-400">{{ t('fines.counter.example') }}</p>
+            <p v-if="!typed" class="text-[11px] text-slate-400">{{ t('fines.counter.example') }}</p>
             <input v-model.trim="note" maxlength="25" :placeholder="t('fines.counter.note')"
               class="w-full h-10 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 text-sm outline-none focus:border-emerald-600" />
             <p v-if="hint" class="text-xs font-bold text-rose-600">{{ hint }}</p>
+            <p v-else-if="!amountKhr" class="text-[11px] font-semibold text-slate-400 text-center">{{ t('fines.counter.typeFirst') }}</p>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" :disabled="!!hint || !amountKhr" @click="step = 'cash'"
-                class="h-12 rounded-2xl border-2 border-emerald-600 text-emerald-700 dark:text-emerald-300 text-sm font-black disabled:opacity-40 cursor-pointer">💵 {{ t('fines.methodCash') }}</button>
+                class="h-12 rounded-2xl border-2 border-emerald-600 text-emerald-700 dark:text-emerald-300 text-sm font-black disabled:opacity-40 cursor-pointer">💵 {{ t('fines.methodCash') }}<span v-if="amountKhr && !hint" class="block text-[11px] font-bold opacity-80">{{ shown }}</span></button>
               <button type="button" :disabled="!!hint || !amountKhr" @click="khqrOpen = true"
-                class="h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black disabled:opacity-40 cursor-pointer">📱 KHQR</button>
+                class="h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black disabled:opacity-40 cursor-pointer">📱 KHQR<span v-if="amountKhr && !hint" class="block text-[11px] font-bold opacity-80">{{ shown }}</span></button>
             </div>
           </template>
 

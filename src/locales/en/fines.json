@@ -315,7 +315,8 @@
     "next": "Next sale",
     "back": "Back",
     "what": "For services (photocopy, printing…) that are not fines. Fines: press \"Record payment\" on the fine — the amount is automatic.",
-    "example": "e.g. 15 copies + 1 print: 100 × 15 + 500"
+    "example": "e.g. 15 copies + 1 print: 100 × 15 + 500",
+    "typeFirst": "Type an amount above first; then the pay buttons work"
   },
   "rules": {
     "title": "Fine rules",
