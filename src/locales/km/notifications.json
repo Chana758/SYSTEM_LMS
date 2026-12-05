@@ -21,26 +21,22 @@
   "viewAllNotifications": "មើលការជូនដំណឹងទាំងអស់",
   "new": "ថ្មី",
   "viewDetails": "មើលលម្អិត",
-
   "typeOverdue": "ហួសកំណត់",
   "typeReservation": "ការកក់",
   "typeFine": "ការពិន័យ",
   "typeSystem": "ប្រព័ន្ធ",
   "typeAnnouncement": "សេចក្តីជូនដំណឹង",
-
   "timeJustNow": "ទើបតែឥឡូវនេះ",
   "timeMinAgo": "{n} នាទីមុន",
   "timeHourAgo": "{n} ម៉ោងមុន",
   "timeDayAgo": "{n} ថ្ងៃមុន",
-
- "filter": {
-  "all": "ទាំងអស់",
-  "read": "អានរួច",
-  "status": "ស្ថានភាព",
-  "reset": "កំណត់ឡើងវិញ",
-  "searchPlaceholder": "ស្វែងរកការជូនដំណឹង…"
-},
-
+  "filter": {
+    "all": "ទាំងអស់",
+    "read": "អានរួច",
+    "status": "ស្ថានភាព",
+    "reset": "កំណត់ឡើងវិញ",
+    "searchPlaceholder": "ស្វែងរកការជូនដំណឹង…"
+  },
   "composeModal": {
     "broadcaster": "អ្នកផ្សាយសារ",
     "title": "ផ្ញើការជូនដំណឹង",
@@ -60,9 +56,12 @@
     "messageLabel": "សារ",
     "cancel": "បោះបង់",
     "sending": "កំពុងផ្ញើ...",
-    "send": "ផ្ញើ"
+    "send": "ផ្ញើ",
+    "channels": "ផ្ញើតាម",
+    "channelApp": "ក្នុង App",
+    "channelEmail": "Email",
+    "emailAllHint": "📧 ផ្ញើ Email ទៅអ្នកដែលមាន Email ពិត ច្រើនបំផុត ១០០ នាក់ក្នុងមួយដង (Gmail មានកំណត់ ~៥០០/ថ្ងៃ)។"
   },
-
   "detail": {
     "backToNotifications": "ការជូនដំណឹង",
     "viewRelatedItem": "មើលធាតុពាក់ព័ន្ធ",
@@ -78,7 +77,6 @@
     "loading": "កំពុងផ្ទុកព័ត៌មានលម្អិតការជូនដំណឹង...",
     "confirmDelete": "លុបការជូនដំណឹងនេះ?"
   },
-
   "settingsPage": {
     "title": "ការកំណត់ការជូនដំណឹង",
     "subtitle": "គ្រប់គ្រងពេលវេលា និងរបៀបទទួលការជូនដំណឹង",

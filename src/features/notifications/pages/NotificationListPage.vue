@@ -158,6 +158,28 @@
           </div>
 
           <div>
+            <label :class="labelCls">{{ t('notifications.composeModal.channels') }}</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                v-for="c in channelOptions" :key="c.value" type="button" @click="toggleChannel(c.value)"
+                class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer"
+                :class="compose.channels.includes(c.value)
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-600 dark:border-emerald-400 text-emerald-800 dark:text-emerald-200'
+                  : 'bg-white dark:bg-slate-900/60 border-slate-300 dark:border-white/10 text-slate-500 dark:text-slate-400'"
+              >
+                <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px]"
+                  :class="compose.channels.includes(c.value) ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-400'">
+                  {{ compose.channels.includes(c.value) ? '✓' : '' }}
+                </span>
+                {{ c.label }}
+              </button>
+            </div>
+            <p v-if="compose.channels.includes('email') && compose.target === 'broadcast'" class="text-[11px] text-amber-700 dark:text-amber-300 mt-1.5">
+              {{ t('notifications.composeModal.emailAllHint') }}
+            </p>
+          </div>
+
+          <div>
             <label :class="labelCls">{{ t('notifications.composeModal.typeLabel') }}</label>
             <select v-model="compose.type" :class="[inputCls, 'cursor-pointer font-bold']">
               <option value="announcement">{{ t('notifications.composeModal.typeAnnouncement') }}</option>
@@ -202,6 +224,7 @@ import {
   BellIcon, EnvelopeIcon, ExclamationTriangleIcon, CalendarDaysIcon, SparklesIcon, Cog6ToothIcon,
 } from '@heroicons/vue/24/outline'
 import apiClient from '@/api/axios'
+import { useToast } from 'vue-toastification'
 import { useNotificationStore } from '../store/notificationStore'
 import { useAuthStore } from '@/features/auth/store/authStore'
 import NotificationFilter from '../components/NotificationFilter.vue'
@@ -211,6 +234,7 @@ const { t } = useI18n()
 const router = useRouter()
 const store = useNotificationStore()
 const authStore = useAuthStore()
+const toast = useToast()
 
 const canSend = computed(() => ['admin', 'librarian'].includes(authStore.role))
 
@@ -290,7 +314,18 @@ const targetOptions = computed(() => [
 const showCompose = ref(false)
 const sending = ref(false)
 const composeError = ref('')
-const compose = reactive({ target: 'broadcast', type: 'announcement', title: '', message: '' })
+const compose = reactive({ target: 'broadcast', type: 'announcement', title: '', message: '', channels: ['app'] })
+
+const channelOptions = computed(() => [
+  { value: 'app', label: `🔔 ${t('notifications.composeModal.channelApp')}` },
+  { value: 'email', label: `📧 ${t('notifications.composeModal.channelEmail')}` },
+])
+// keep at least one channel ticked
+function toggleChannel(v) {
+  const has = compose.channels.includes(v)
+  if (has && compose.channels.length === 1) return
+  compose.channels = has ? compose.channels.filter((c) => c !== v) : [...compose.channels, v]
+}
 
 const memberQuery = ref('')
 const memberResults = ref([])
@@ -299,7 +334,7 @@ let memberTimeout = null
 
 function openCompose() {
   composeError.value = ''
-  Object.assign(compose, { target: 'broadcast', type: 'announcement', title: '', message: '' })
+  Object.assign(compose, { target: 'broadcast', type: 'announcement', title: '', message: '', channels: ['app'] })
   selectedMember.value = null
   memberQuery.value = ''
   memberResults.value = []
@@ -342,10 +377,12 @@ async function handleSend() {
     type: compose.type,
     broadcast: compose.target === 'broadcast',
     user_id: compose.target === 'single' ? selectedMember.value.id : undefined,
+    channels: compose.channels,
   })
   sending.value = false
 
   if (result.success) {
+    toast.success(result.message || t('notifications.composeModal.send'), { timeout: 6000 })
     showCompose.value = false
     store.fetchNotifications(1, activeParams.value)
   } else {

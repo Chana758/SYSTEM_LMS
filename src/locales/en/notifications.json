@@ -21,18 +21,15 @@
   "viewAllNotifications": "View all notifications",
   "new": "New",
   "viewDetails": "View details",
-
   "typeOverdue": "Overdue",
   "typeReservation": "Reservation",
   "typeFine": "Fine",
   "typeSystem": "System",
   "typeAnnouncement": "Announcement",
-
   "timeJustNow": "Just now",
   "timeMinAgo": "{n}m ago",
   "timeHourAgo": "{n}h ago",
   "timeDayAgo": "{n}d ago",
-
   "filter": {
     "all": "All",
     "read": "Read",
@@ -40,7 +37,6 @@
     "reset": "Reset",
     "searchPlaceholder": "Search notifications…"
   },
-
   "composeModal": {
     "broadcaster": "Broadcaster",
     "title": "Send Notification",
@@ -60,9 +56,12 @@
     "messageLabel": "Message",
     "cancel": "Cancel",
     "sending": "Sending...",
-    "send": "Send"
+    "send": "Send",
+    "channels": "Send via",
+    "channelApp": "In app",
+    "channelEmail": "Email",
+    "emailAllHint": "📧 E-mails go to members with a real address, at most 100 per send (Gmail allows ~500/day)."
   },
-
   "detail": {
     "backToNotifications": "Notifications",
     "viewRelatedItem": "View related item",
@@ -78,7 +77,6 @@
     "loading": "Loading notification details...",
     "confirmDelete": "Delete this notification?"
   },
-
   "settingsPage": {
     "title": "Notification Settings",
     "subtitle": "Manage how and when you receive alerts",
