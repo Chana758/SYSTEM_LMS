@@ -50,7 +50,12 @@
     "reason": "មូលហេតុ",
     "notes": "កំណត់ចំណាំ",
     "saving": "កំពុងរក្សាទុក...",
-    "createFine": "បង្កើតការពិន័យ"
+    "createFine": "បង្កើតការពិន័យ",
+    "amountKhr": "ចំនួន (៛)",
+    "amountKhrHint": "គិតជាប្រាក់រៀល ឧ. 4000",
+    "amountUsd": "ចំនួន (៛)",
+    "amountUsdHint": "គិតជាប្រាក់រៀល",
+    "saveChanges": "រក្សាទុក"
   },
   "createPage": {
     "title": "បន្ថែមការពិន័យថ្មី",

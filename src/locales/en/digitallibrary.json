@@ -44,7 +44,8 @@
     "next": "Next",
     "read": "read",
     "pdfViewerTitle": "PDF Viewer",
-    "noFileToPreview": "No file available to preview."
+    "noFileToPreview": "No file available to preview.",
+    "openFullscreen": "Open full screen"
   },
   "download": {
     "download": "Download",

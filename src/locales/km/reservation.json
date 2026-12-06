@@ -37,7 +37,8 @@
     "bookPlaceholder": "ស្វែងរកសៀវភៅ...",
     "availableHint": "— សៀវភៅនេះមានទំនេរបច្ចុប្បន្ន សូមខ្ចីដោយផ្ទាល់ជំនួសការកក់។",
     "reserving": "កំពុងកក់...",
-    "confirmReservation": "បញ្ជាក់ការកក់"
+    "confirmReservation": "បញ្ជាក់ការកក់",
+    "cancel": "បោះបង់"
   },
   "form": {
     "member": "សមាជិក",
@@ -81,7 +82,7 @@
     "markFulfilled": "កត់ត្រាថាបានបំពេញ",
     "cancelReservation": "លុបចោលការកក់",
     "loading": "កំពុងផ្ទុកព័ត៌មានលម្អិតការកក់…",
-     "timeline": "ដំណើរការ",
+    "timeline": "ដំណើរការ",
     "timelineReserved": "បានកក់",
     "timelineReady": "រួចរាល់សម្រាប់មកយក",
     "timelineFulfilled": "បានមកយក",
@@ -103,9 +104,9 @@
     "cancelReservation": "លុបចោលការកក់"
   },
   "hint": {
-  "queue": "មានអ្នកកំពុងតម្រង់ជួរ {count} នាក់ (អ្នកនឹងទទួលបាន Priority #{priority})",
-  "outOfStock": "សៀវភៅនេះអស់ពីស្តុកហើយ — អ្នកអាចធ្វើការកក់បាន",
-  "queueShort": "ជួរ: {count}",
-  "noResults": "រកមិនឃើញសៀវភៅ"
-}
+    "queue": "មានអ្នកកំពុងតម្រង់ជួរ {count} នាក់ (អ្នកនឹងទទួលបាន Priority #{priority})",
+    "outOfStock": "សៀវភៅនេះអស់ពីស្តុកហើយ — អ្នកអាចធ្វើការកក់បាន",
+    "queueShort": "ជួរ: {count}",
+    "noResults": "រកមិនឃើញសៀវភៅ"
+  }
 }

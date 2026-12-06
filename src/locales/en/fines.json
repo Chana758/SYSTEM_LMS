@@ -50,7 +50,12 @@
     "reason": "Reason",
     "notes": "Notes",
     "saving": "Saving...",
-    "createFine": "Create Fine"
+    "createFine": "Create Fine",
+    "amountKhr": "Amount (៛)",
+    "amountKhrHint": "In Riel, e.g. 4000",
+    "amountUsd": "Amount (៛)",
+    "amountUsdHint": "In Riel",
+    "saveChanges": "Save changes"
   },
   "createPage": {
     "title": "Add New Fine",

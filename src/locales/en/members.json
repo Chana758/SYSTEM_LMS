@@ -60,7 +60,8 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "limitFromType": "Set by the membership type ({n} books). Change it in Settings → Membership types.",
-    "emergencyPlaceholder": "Phone e.g. 012345681"
+    "emergencyPlaceholder": "Phone e.g. 012345681",
+    "maxBorrowLimitInvalid": "Enter a number between 1 and 20"
   },
   "detail": {
     "backToMembers": "Back to Members",
@@ -92,7 +93,10 @@
     "emergencyContact": "Emergency Contact",
     "address": "Address",
     "contactAdminHint": "To update your contact details or personal credentials, please visit the library desk or contact an authorized librarian directly.",
-    "loading": "Loading your profile..."
+    "loading": "Loading your profile...",
+    "chipActive": "Active",
+    "chipBalance": "Balance",
+    "chipQueue": "In queue"
   },
   "createMemberModal": {
     "title": "Register New Member",

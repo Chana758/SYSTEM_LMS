@@ -17,7 +17,6 @@
   "confirmClear": "Are you sure you want to clear this audit session?",
   "copiesAvailable": "{available}/{total} copies available",
   "otherCopiesAvailable": "This copy is checked out, but {n} other copy(ies) are available. Borrow one directly.",
-  " borrowAvailableCopy": "Borrow an available copy",
   "barcodeInput": {
     "title": "Scan or Type Barcode",
     "subtitle": "USB/Bluetooth scanners type directly into the field below",
@@ -226,5 +225,6 @@
     "cardNotLinked": "This school card is not switched on yet (new or just updated) — the door will not take it.",
     "linkCard": "Link this card",
     "cardLinked": "School card linked — it opens the door right away."
-  }
+  },
+  "borrowAvailableCopy": "Borrow an available copy"
 }

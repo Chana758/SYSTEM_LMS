@@ -47,7 +47,9 @@
     "description": "Description",
     "coverImage": "Cover Image",
     "creating": "Creating book...",
-    "createBook": "Create Book"
+    "createBook": "Create Book",
+    "isbnHint": "ISBN-10 or ISBN-13 (optional)",
+    "isbnInvalid": "Invalid ISBN"
   },
   "categoryForm": {
     "editTitle": "Edit Category",

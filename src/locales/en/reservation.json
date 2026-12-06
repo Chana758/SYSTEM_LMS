@@ -37,7 +37,8 @@
     "bookPlaceholder": "Search book...",
     "availableHint": "— This book is currently available, please borrow it directly instead of reserving.",
     "reserving": "Reserving...",
-    "confirmReservation": "Confirm Reservation"
+    "confirmReservation": "Confirm Reservation",
+    "cancel": "Cancel"
   },
   "form": {
     "member": "Member",
@@ -103,10 +104,9 @@
     "cancelReservation": "Cancel reservation"
   },
   "hint": {
-  "queue": "{count} waiting in the queue (you will be priority #{priority})",
-  "outOfStock": "This book is out of stock — you can reserve it",
-  "queueShort": "Queue: {count}",
-  "noResults": "No books found"
-}
-  
+    "queue": "{count} waiting in the queue (you will be priority #{priority})",
+    "outOfStock": "This book is out of stock — you can reserve it",
+    "queueShort": "Queue: {count}",
+    "noResults": "No books found"
+  }
 }

@@ -272,7 +272,8 @@
     "lostReissue": "Lost & Reissue",
     "working": "Working...",
     "confirmReissue": "Reissue a card for {name}? Their previous QR card will stop working immediately.",
-    "reissuedMsg": "New card issued. Download or print it now — it will not be shown again."
+    "reissuedMsg": "New card issued. Download or print it now — it will not be shown again.",
+    "reissueFailed": "Failed to reissue card."
   },
   "branding": {
     "title": "System Branding",

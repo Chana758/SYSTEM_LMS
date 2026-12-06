@@ -47,7 +47,9 @@
     "description": "ការពិពណ៌នា",
     "coverImage": "រូបភាពគម្រប",
     "creating": "កំពុងបង្កើតសៀវភៅ...",
-    "createBook": "បង្កើតសៀវភៅ"
+    "createBook": "បង្កើតសៀវភៅ",
+    "isbnHint": "ISBN-10 ឬ ISBN-13 (មិនចាំបាច់)",
+    "isbnInvalid": "លេខ ISBN មិនត្រឹមត្រូវ"
   },
   "categoryForm": {
     "editTitle": "កែសម្រួលប្រភេទ",

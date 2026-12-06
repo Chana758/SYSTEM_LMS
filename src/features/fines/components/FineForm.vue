@@ -32,9 +32,9 @@
       <input
         v-model.number="form.amount"
         type="number"
-        :step="isEdit ? 0.01 : 100"
-        :min="isEdit ? 0.01 : 100"
-        :placeholder="isEdit ? '0.00' : 'e.g. 4000'"
+        :step="100"
+        :min="100"
+        :placeholder="'e.g. 4000'"
         :class="[inputClass, displayErrors.amount ? errorBorder : '']"
       />
       <p class="text-xs text-gray-400 dark:text-slate-500 mt-1">
