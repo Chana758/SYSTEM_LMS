@@ -132,7 +132,8 @@
     "manualHint": "An ACLEDA-to-ACLEDA payment does not pass through Bakong, so the system cannot see it. Check the library's bank app that the money arrived, then type the transaction reference. Admins are alerted.",
     "manualRef": "Bank transaction reference (Trx ID)",
     "manualCancel": "Cancel",
-    "manualConfirm": "✓ Confirm received"
+    "manualConfirm": "✓ Confirm received",
+    "successTitle": "Payment successful"
   },
   "payments": {
     "title": "Payment history",

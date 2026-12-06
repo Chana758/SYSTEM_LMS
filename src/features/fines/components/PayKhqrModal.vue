@@ -40,8 +40,15 @@
 
       <!-- Paid: receipt -->
       <div v-else-if="state === 'paid'" class="py-4 space-y-3">
-        <CheckCircleIcon class="w-16 h-16 text-emerald-600 mx-auto" />
-        <p class="text-lg font-black text-slate-900 dark:text-white">{{ t('fines.khqr.paid') }}</p>
+        <!-- 06/12: success screen — green circle draws in, then the tick -->
+        <div class="khqr-ok mx-auto">
+          <svg viewBox="0 0 96 96" class="w-24 h-24" aria-hidden="true">
+            <circle class="khqr-ok-ring" cx="48" cy="48" r="44" fill="none" stroke="#16a34a" stroke-width="6" />
+            <path class="khqr-ok-tick" d="M28 50 L42 64 L69 35" fill="none" stroke="#16a34a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <p class="text-xl font-black text-emerald-700 dark:text-emerald-400">{{ t('fines.khqr.successTitle') }}</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 -mt-2">{{ t('fines.khqr.paid') }}</p>
         <div class="text-left text-xs bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 space-y-1.5">
           <p class="flex justify-between"><span class="text-slate-500">{{ t('fines.khqr.amount') }}</span><b>{{ formatIn(payment.amount, payment.currency) }}</b></p>
           <p class="flex justify-between"><span class="text-slate-500">{{ t('fines.khqr.reference') }}</span><b class="font-mono">{{ payment.tran_id }}</b></p>
@@ -276,3 +283,11 @@ onBeforeUnmount(() => {
   clearInterval(clockTimer)
 })
 </script>
+
+<style scoped>
+.khqr-ok { width: 96px; height: 96px; border-radius: 9999px; background: rgba(22, 163, 74, 0.1); animation: khqr-pop 0.35s ease-out both; }
+.khqr-ok-ring { stroke-dasharray: 277; stroke-dashoffset: 277; animation: khqr-draw 0.5s ease-out 0.1s forwards; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.khqr-ok-tick { stroke-dasharray: 70; stroke-dashoffset: 70; animation: khqr-draw 0.35s ease-out 0.55s forwards; }
+@keyframes khqr-draw { to { stroke-dashoffset: 0; } }
+@keyframes khqr-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
