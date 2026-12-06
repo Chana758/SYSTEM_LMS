@@ -240,7 +240,8 @@
     "payment_account_changed": "ប្តូរគណនីទទួលប្រាក់",
     "members_import": "Import សមាជិក",
     "school_card_on": "ភ្ជាប់កាតសាលា",
-    "school_card_off": "ផ្តាច់កាតសាលា"
+    "school_card_off": "ផ្តាច់កាតសាលា",
+    "khqr_manual_confirm": "បញ្ជាក់ KHQR ដោយដៃ"
   },
   "mine": {
     "title": "សកម្មភាព Login ថ្មីៗ",

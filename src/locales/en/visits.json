@@ -240,7 +240,8 @@
     "payment_account_changed": "Receiving account changed",
     "members_import": "Members imported",
     "school_card_on": "School card linked",
-    "school_card_off": "School card unlinked"
+    "school_card_off": "School card unlinked",
+    "khqr_manual_confirm": "KHQR confirmed by hand"
   },
   "mine": {
     "title": "Recent sign-ins",

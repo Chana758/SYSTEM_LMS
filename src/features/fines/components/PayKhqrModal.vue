@@ -86,6 +86,25 @@
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>{{ t('fines.khqr.waiting') }}
         </p>
 
+        <!-- 06/12: same-bank payments (ACLEDA app → ACLEDA account) never reach Bakong,
+             so staff confirm after seeing the money in the library's bank app -->
+        <div v-if="isStaff && !payment.test_mode" class="text-left">
+          <button v-if="!confirmOpen" type="button" @click="confirmOpen = true"
+            class="w-full text-[11px] font-bold text-slate-500 dark:text-slate-400 underline cursor-pointer">
+            {{ t('fines.khqr.manualOpen') }}
+          </button>
+          <form v-else @submit.prevent="confirmReceived" class="rounded-xl border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 p-3 space-y-2">
+            <p class="text-[11px] font-semibold text-amber-900 dark:text-amber-200">{{ t('fines.khqr.manualHint') }}</p>
+            <input v-model.trim="confirmRef" type="text" maxlength="40" required :placeholder="t('fines.khqr.manualRef')"
+              class="w-full h-10 rounded-lg border border-amber-300 dark:border-white/15 bg-white dark:bg-slate-900 px-3 text-sm font-mono outline-none" />
+            <p v-if="confirmError" class="text-[11px] font-bold text-red-600">{{ confirmError }}</p>
+            <div class="flex gap-2">
+              <button type="button" @click="confirmOpen = false" class="flex-1 h-9 rounded-lg border border-slate-300 dark:border-white/15 text-xs font-bold cursor-pointer">{{ t('fines.khqr.manualCancel') }}</button>
+              <button type="submit" :disabled="confirmBusy || confirmRef.length < 4" class="flex-1 h-9 rounded-lg bg-amber-600 text-white text-xs font-bold cursor-pointer disabled:opacity-50">{{ t('fines.khqr.manualConfirm') }}</button>
+            </div>
+          </form>
+        </div>
+
         <!-- Test mode only (PAYMENT_DRIVER=fake): staff can simulate the bank -->
         <div v-if="payment.test_mode" class="rounded-xl border border-dashed border-amber-400 p-3 space-y-2">
           <p class="text-[11px] font-bold text-amber-700 dark:text-amber-300">{{ t('fines.khqr.testMode') }}</p>
@@ -210,6 +229,25 @@ async function poll() {
     apply(data)
   } catch {
     // keep polling; a missed poll is fine
+  }
+}
+
+const confirmOpen = ref(false)
+const confirmRef = ref('')
+const confirmBusy = ref(false)
+const confirmError = ref('')
+async function confirmReceived() {
+  if (confirmBusy.value || confirmRef.value.length < 4) return
+  confirmBusy.value = true
+  confirmError.value = ''
+  try {
+    const { data } = await paymentService.confirmReceived(payment.value.id, confirmRef.value)
+    apply(data)
+  } catch (e) {
+    const res = e.response?.data
+    confirmError.value = (res?.errors && Object.values(res.errors)[0]?.[0]) || res?.message || t('fines.khqr.genericError')
+  } finally {
+    confirmBusy.value = false
   }
 }
 

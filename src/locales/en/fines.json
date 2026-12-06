@@ -127,7 +127,12 @@
     "payInKhr": "Pay in ៛ Riel",
     "payInUsd": "Pay in $ Dollar",
     "chargeIn": "QR charges in",
-    "oneCurrencyHint": "The library account takes Riel. A payer with only a dollar account can still scan and pay: the bank app converts automatically."
+    "oneCurrencyHint": "The library account takes Riel. A payer with only a dollar account can still scan and pay: the bank app converts automatically.",
+    "manualOpen": "Money is in the bank app but this still waits? (staff)",
+    "manualHint": "An ACLEDA-to-ACLEDA payment does not pass through Bakong, so the system cannot see it. Check the library's bank app that the money arrived, then type the transaction reference. Admins are alerted.",
+    "manualRef": "Bank transaction reference (Trx ID)",
+    "manualCancel": "Cancel",
+    "manualConfirm": "✓ Confirm received"
   },
   "payments": {
     "title": "Payment history",

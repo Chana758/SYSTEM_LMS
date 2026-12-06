@@ -38,6 +38,10 @@ export const paymentService = {
   simulatePaid(paymentId) {
     return apiClient.post(`/payments/${paymentId}/simulate-paid`)
   },
+  // 06/12: staff saw the money in the bank app (same-bank KHQR that Bakong cannot see)
+  confirmReceived(paymentId, reference) {
+    return apiClient.post(`/payments/${paymentId}/confirm-received`, { reference })
+  },
   receipt(paymentId) {
     return apiClient.get(`/payments/${paymentId}/receipt`)
   },
