@@ -27,6 +27,15 @@
       {{ errors.general }}
     </p>
 
+    <!-- Kiosk accounts no longer log in here: one tap to the 6-digit code page -->
+    <router-link
+      v-if="isKioskLogin"
+      to="/kiosk/setup"
+      class="w-full h-12 rounded-xl border-2 border-[#17664b] text-[#17664b] text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-emerald-50"
+    >
+      🔢 {{ $t('auth.kioskCodeLink') }}
+    </router-link>
+
     <button
       type="submit"
       :disabled="loading"
@@ -42,7 +51,7 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, computed } from 'vue'
 import { UserIcon, LockClosedIcon } from '@heroicons/vue/24/outline'
 import AuthField from './AuthField.vue'
 
@@ -54,6 +63,8 @@ const emit = defineEmits(['submit'])
 
 // B2.4: one box for email, student ID or membership no.
 const form = reactive({ login: '', password: '' })
+
+const isKioskLogin = computed(() => /@kiosk\.local\s*$/i.test(form.login))
 
 const handleSubmit = () => emit('submit', { ...form })
 </script>
