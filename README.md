@@ -1,9 +1,10 @@
 # Smart Nexus LMS: Library Management System (Frontend)
 
 A bilingual (**Khmer / English**) library management system for a university or school library.
-Librarians manage books, members, borrowing, reservations and fines. Members find books, reserve them and read e-books online.
+Librarians run the door, the desk and the cash box; members find books, reserve them, pay fines by KHQR and read e-books on their phone.
 
-Built with **Vue 3**, **Pinia**, **Vue Router** and **Tailwind CSS**. It talks to a Laravel REST API.
+Built with **Vue 3**, **Pinia**, **Vue Router** and **Tailwind CSS 4**. It talks to a Laravel REST API.
+Case study: a university library in Phnom Penh (practicum by Sam Channa and Vyza).
 
 - Backend (Laravel API): [Chana758/SYSTEM_LMS_API](https://github.com/Chana758/SYSTEM_LMS_API)
 
@@ -14,27 +15,33 @@ Built with **Vue 3**, **Pinia**, **Vue Router** and **Tailwind CSS**. It talks t
 ## Features
 
 ### For librarians and admins
-- **Dashboard** with charts for borrowing, stock, members and fines.
-- **Catalog:** books, categories and physical copies of each book.
-- **Circulation:** borrow and return books, with overdue tracking.
-- **Reservations:** a queue per book. When a reservation expires, the next member in line gets the book.
-- **Fines** for late returns.
-- **Members:** member profiles, membership types and printable **member cards with a QR code**.
-- **Scanner:** scan book and member codes with the computer's camera, keep a scan history and run a stocktake.
-- **Phone as a scanner:** pair a phone with the desktop using a 6-digit PIN, then scan with the phone camera.
-- **Reports** for borrowing, fines, members, stock and revenue, with **PDF and Excel export**.
-- **Settings** and **backup / restore** (admin only).
+- **Dashboard** with loans, stock, members, fines, revenue in ៛/$ and visits by hour.
+- **Catalogue:** books, categories, copies and batch barcode labels.
+- **Members:** membership types, Excel import, sign-up QR poster, card approval and **batch card printing** (4 per A4).
+- **Circulation:** scan the member card, then the book; returns, overdue list, reservations queue.
+- **Fines and money:** KHQR (Riel or Dollar) or cash, deposits, a cash desk, daily cash closing. When a member pays from the same bank (e.g. ACLEDA → ACLEDA), staff confirm the transfer with the bank reference.
+- **Visits:** who came in and out, and when.
+- **Kiosk setup:** pair a door tablet with a one-time 6-digit code.
+- **Notifications:** send a message to members by 🔔 app, 📧 e-mail or both.
+- **Reports** with PDF and Excel export, login log, settings, staff, backup / restore.
 
 ### For members
-- Search the catalog, see book details and reviews, and reserve books.
-- **Digital library:** read e-books (EPUB) in the browser and save favourites.
-- See their own borrows, reservations and fines.
-- **AI assistant** that answers questions about the library, and **book recommendations**.
+- **My card:** a QR that changes every 60 seconds, for the door, the desk and self-checkout.
+- Search the catalogue, reserve books, see loans, fines and payments.
+- **Pay by KHQR** from any bank app; the screen turns to a green tick when Bakong confirms.
+- **Digital library:** read e-books (EPUB) in the browser.
+- **AI** book recommendations and a chatbot (prototype).
+
+### Door kiosk
+- `/kiosk`: check-in / check-out by phone card or student card, people inside, free seats, Khmer voice.
+- `/kiosk/setup`: enter the 6-digit code from Admin → Settings → System → Kiosk.
+
+### Public
+- `/catalog`: search the catalogue and see where a book is, without logging in.
 
 ### For everyone
-- Khmer and English interface, light and dark mode.
-- **Real-time notifications** (Laravel Reverb WebSockets), for example overdue reminders.
-- Works on phones as well as desktops, and can be installed as an app (PWA).
+- Khmer and English, light and dark mode, works on phones and can be installed (PWA).
+- Real-time notifications (Laravel Reverb).
 - Role-based pages for **admin**, **librarian** and **member**.
 
 ---
@@ -76,8 +83,8 @@ src/
 ├── api/              # Axios instance, endpoints, interceptors
 ├── features/
 │   ├── auth/  catalog/  circulation/  reservation/  fines/  members/
-│   ├── scanner/  digital-library/  reports/  notifications/  dashboard/
-│   └── ai-chatbot/  ai-recommendation/  settings/  staff/
+│   ├── scanner/  visits/  digital-library/  reports/  notifications/
+│   └── dashboard/  ai-chatbot/  ai-recommendation/  settings/  staff/
 ├── layouts/          # AdminLayout, MemberLayout
 ├── locales/en, km/   # translations
 ├── middleware/       # route guards: auth, guest, role, demo
@@ -92,7 +99,7 @@ src/
 
 ### Requirements
 - Node.js 20+
-- The [Smart Nexus API](https://github.com/Chana758/SYSTEM_LMS_API) running on `http://localhost:8000`, with Reverb on port `8080`
+- The [Smart Nexus API](https://github.com/Chana758/SYSTEM_LMS_API) running on `http://localhost:8000`, with Reverb on port `8080` and `php artisan schedule:work` (needed for KHQR payments)
 
 ### Install and run
 
@@ -105,13 +112,24 @@ npm run dev          # http://localhost:5173
 ```
 
 In development, Vite forwards `/api`, `/broadcasting/auth`, `/app` and `/storage` to the Laravel backend and Reverb (see `vite.config.js`).
-The comments in `.env.example` explain each variable.
+
+| Variable | What to put |
+|---|---|
+| `VITE_API_BASE_URL` | API address; keep `/api` in development to use the Vite proxy |
+| `VITE_PUBLIC_URL` | Address that phones open, used in sign-up and card QR codes |
+| `VITE_REVERB_APP_KEY` | Same as `REVERB_APP_KEY` in the backend |
+
+### On a phone
+
+The phone and the computer must be on the same Wi-Fi. Open the **Network** address that `npm run dev` prints (e.g. `http://192.168.x.x:5173`).
+To scan with the phone camera, use `npm run dev:phone`: the camera needs HTTPS.
 
 ### Scripts
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the dev server |
+| `npm run dev:phone` | Start the dev server over HTTPS, for phone cameras |
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Preview the production build |
 
@@ -119,9 +137,9 @@ The comments in `.env.example` explain each variable.
 
 ---
 
-## Author
+## Team
 
-**Sam Channa**, ITE student at the Royal University of Phnom Penh
+- **Sam Channa**: frontend and backend (auth, fines and KHQR, door and kiosk, loans, notifications)
+- **Vyza**: members and catalogue (MEM1, MEM2, CAT1, CAT2), testing
 
-- GitHub: [@Chana758](https://github.com/Chana758)
-- Email: csam26176@gmail.com
+ITE students at the Royal University of Phnom Penh · GitHub [@Chana758](https://github.com/Chana758) · csam26176@gmail.com
