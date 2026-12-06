@@ -10,7 +10,7 @@
     </div>
 
     <!-- Pair a tablet: 6-digit code + QR, 10 minutes, one use -->
-    <div v-if="pairing" class="mb-4 rounded-2xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-700 p-4 text-emerald-900 dark:text-emerald-100">
+    <div v-if="pairing" data-pair-panel class="mb-4 scroll-mt-24 rounded-2xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-700 p-4 text-emerald-900 dark:text-emerald-100">
       <div class="flex flex-wrap items-center gap-5">
         <div class="bg-white p-2 rounded-xl"><QrcodeVue :value="pairUrl" :size="140" level="M" /></div>
         <div class="space-y-1 min-w-0">
@@ -145,6 +145,8 @@ function showPair(name, data) {
   pairing.value = { name, code: data.pair_code, expires: new Date(data.pair_expires_at).getTime() }
   clearInterval(tick)
   tick = setInterval(() => (nowMs.value = Date.now()), 1000)
+  // the code box sits above the list: bring it into view so it is not missed
+  setTimeout(() => document.querySelector('[data-pair-panel]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
 }
 
 async function pair(d) {
