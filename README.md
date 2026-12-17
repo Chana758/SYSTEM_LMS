@@ -1,7 +1,7 @@
 # Smart Nexus LMS: Library Management System (Frontend)
 
 A bilingual (**Khmer / English**) library management system for a university or school library.
-Librarians run the door, the desk and the cash box; members find books, reserve them, pay fines by KHQR and read e-books on their phone.
+Librarians run the door, the desk and the cash box; members find books, reserve them and pay fines by KHQR on their phone.
 
 Built with **Vue 3**, **Pinia**, **Vue Router** and **Tailwind CSS 4**. It talks to a Laravel REST API.
 Case study: a university library in Phnom Penh (practicum by Sam Channa and Vyza).
@@ -29,8 +29,6 @@ Case study: a university library in Phnom Penh (practicum by Sam Channa and Vyza
 - **My card:** a QR that changes every 60 seconds, for the door, the desk and self-checkout.
 - Search the catalogue, reserve books, see loans, fines and payments.
 - **Pay by KHQR** from any bank app; the screen turns to a green tick when Bakong confirms.
-- **Digital library:** read e-books (EPUB) in the browser.
-- **AI** book recommendations and a chatbot (prototype).
 
 ### Door kiosk
 - `/kiosk`: check-in / check-out by phone card or student card, people inside, free seats, Khmer voice.
@@ -38,6 +36,10 @@ Case study: a university library in Phnom Penh (practicum by Sam Channa and Vyza
 
 ### Public
 - `/catalog`: search the catalogue and see where a book is, without logging in.
+
+### In progress
+- **Digital library:** read e-books (EPUB) in the browser. The reading rules are being redesigned.
+- **AI** book recommendations and a chatbot (prototype).
 
 ### For everyone
 - Khmer and English, light and dark mode, works on phones and can be installed (PWA).
@@ -48,7 +50,7 @@ Case study: a university library in Phnom Penh (practicum by Sam Channa and Vyza
 
 ## Screenshots
 
-| Books (Khmer) | Digital library |
+| Books (Khmer) | Digital library (in progress) |
 |---|---|
 | ![Books in Khmer](docs/screenshots/books-km-light.jpg) | ![Digital library](docs/screenshots/digital-library.jpg) |
 
