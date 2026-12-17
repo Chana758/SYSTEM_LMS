@@ -15,7 +15,7 @@
         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">{{ t('members.myProfile.subtitle') }}</p>
       </div>
     </div>
-
+``
     <div class="space-y-5 sm:space-y-6">
       <MemberCard :member="store.currentMember" />
 

@@ -170,7 +170,8 @@
     "pairExpired": "Expired — press \"Pair tablet\" again",
     "pairDone": "Done",
     "pairConfirm": "\"{name}\" is running on a tablet. Pairing a new tablet signs the old one out. Continue?",
-    "unpairConfirm": "Disconnect the tablet from \"{name}\"? (lost or replaced tablet) It goes back to the code screen at once."
+    "unpairConfirm": "Disconnect the tablet from \"{name}\"? (lost or replaced tablet) It goes back to the code screen at once.",
+    "retry": "Try again"
   },
   "settings": {
     "title": "Library hours and entry",

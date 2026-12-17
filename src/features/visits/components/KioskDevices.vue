@@ -38,8 +38,15 @@
       <button type="button" @click="secret = null; secretFor = ''" class="mt-2 text-xs underline cursor-pointer">{{ t('visits.devices.saved') }}</button>
     </div>
 
-    <p v-if="!devices.length" class="text-sm text-gray-400 py-4">{{ t('visits.devices.none') }}</p>
-    <div v-else class="space-y-3">
+    <!-- The list could not be loaded: show it, instead of pretending there are no kiosks -->
+    <div v-if="loadError" class="mb-4 rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-900/20 dark:border-rose-700 p-4 text-sm text-rose-800 dark:text-rose-200 flex flex-wrap items-center justify-between gap-3">
+      <span>{{ loadError }}</span>
+      <button type="button" @click="load" class="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-700 text-xs font-semibold cursor-pointer">{{ t('visits.devices.retry') }}</button>
+    </div>
+
+    <p v-if="loading" class="text-sm text-gray-400 py-4">…</p>
+    <p v-else-if="!loadError && !devices.length" class="text-sm text-gray-400 py-4">{{ t('visits.devices.none') }}</p>
+    <div v-else-if="devices.length" class="space-y-3">
       <div v-for="d in devices" :key="d.id" class="rounded-2xl border border-gray-200 dark:border-white/10 p-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -106,11 +113,25 @@ const devices = ref([])
 const form = ref(null)
 const secret = ref(null)
 const secretFor = ref('') // which kiosk the one-time secret belongs to
+const loading = ref(false)
+const loadError = ref('')
 
 const blank = () => ({ id: null, name: '', location: '', mode: 'both', door_enabled: false, door_pulse_ms: 3000 })
 
+// A failed request must not look like "no kiosks": keep the old list and say what went wrong
 async function load() {
-  devices.value = (await visitService.devices()).data
+  loading.value = true
+  loadError.value = ''
+  try {
+    const { data } = await visitService.devices()
+    devices.value = Array.isArray(data) ? data : (data?.data ?? [])
+  } catch (e) {
+    const status = e.response?.status
+    loadError.value = (e.response?.data?.message || t('visits.error')) + (status ? ` (${status})` : '')
+    toast.error(loadError.value)
+  } finally {
+    loading.value = false
+  }
 }
 function startCreate() { form.value = blank() }
 function startEdit(d) { form.value = { ...blank(), ...d } }
@@ -181,24 +202,35 @@ async function copy(text) {
 
 async function doorKey(d) {
   if (d.has_door_key && !window.confirm(t('visits.devices.doorKeyConfirm'))) return
-  const { data } = await visitService.doorKey(d.id)
-  secret.value = { device_id: data.device_id, door_key: data.door_key, poll_url: data.poll_url }
-  secretFor.value = d.name
-  await load()
+  try {
+    const { data } = await visitService.doorKey(d.id)
+    secret.value = { device_id: data.device_id, door_key: data.door_key, poll_url: data.poll_url }
+    secretFor.value = d.name
+    await load()
+  } catch (e) {
+    toast.error(e.response?.data?.message || t('visits.error'))
+  }
 }
 
 async function testDoor(d) {
-  const { data } = await visitService.testDoor(d.id)
-  data.queued ? toast.success(t('visits.devices.testSent')) : toast.warning(t('visits.devices.testNotSent'))
+  try {
+    const { data } = await visitService.testDoor(d.id)
+    data.queued ? toast.success(t('visits.devices.testSent')) : toast.warning(t('visits.devices.testNotSent'))
+  } catch (e) {
+    toast.error(e.response?.data?.message || t('visits.error'))
+  }
 }
 
 async function remove(d) {
   if (!window.confirm(t('visits.devices.deleteConfirm', { name: d.name }))) return
-  await visitService.deleteDevice(d.id)
-  await load()
+  try {
+    await visitService.deleteDevice(d.id)
+    await load()
+  } catch (e) {
+    toast.error(e.response?.data?.message || t('visits.error'))
+  }
 }
 
 onMounted(load)
 onBeforeUnmount(() => clearInterval(tick))
 </script>
-

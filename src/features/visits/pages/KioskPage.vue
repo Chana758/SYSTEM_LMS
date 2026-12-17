@@ -2,11 +2,32 @@
   <!-- B4.5 (Sam): the tablet at the library door. Scan a card (USB scanner or camera) to come in / go out. -->
   <div class="min-h-screen bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900 text-white flex flex-col select-none">
     <!-- Top bar -->
-    <header class="flex items-center justify-between px-6 sm:px-10 py-5">
+    <header class="flex flex-wrap items-center justify-between gap-4 px-6 sm:px-10 py-5">
       <div>
         <p class="text-xs uppercase tracking-widest text-emerald-300/80">{{ device?.location || t('visits.kiosk.library') }}</p>
         <h1 class="text-xl sm:text-2xl font-black">{{ device?.name || 'Smart Nexus' }}</h1>
       </div>
+
+      <!-- Switch between entrance/exit scanning and self-checkout on a two-way kiosk -->
+      <div v-if="device?.mode === 'both'" class="flex items-center gap-2 bg-white/10 p-1.5 rounded-2xl border border-white/15">
+        <button
+          type="button"
+          @click="selfOpen = false"
+          class="px-5 py-2.5 rounded-xl text-sm font-black transition cursor-pointer"
+          :class="!selfOpen ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-white/80 hover:text-white'"
+        >
+          🚪 ស្កេនចូល / ចេញ
+        </button>
+        <button
+          type="button"
+          @click="openSelf"
+          class="px-5 py-2.5 rounded-xl text-sm font-black transition cursor-pointer"
+          :class="selfOpen ? 'bg-amber-400 text-amber-950 shadow-md' : 'text-white/80 hover:text-white'"
+        >
+          📚 ខ្ចីដោយខ្លួនឯង (PIN)
+        </button>
+      </div>
+
       <div class="text-right">
         <p class="text-3xl sm:text-4xl font-black tabular-nums">{{ clock }}</p>
         <p class="text-xs text-emerald-200/70">{{ today }}</p>
@@ -35,10 +56,6 @@
           <button v-if="device?.mode !== 'entrance'" type="button" @click="openGuestList"
             class="px-6 py-4 rounded-2xl bg-white/10 border border-white/20 font-bold text-lg cursor-pointer active:scale-95 transition">
             {{ t('visits.kiosk.guestLeaving') }}
-          </button>
-          <button v-if="device?.mode === 'both'" type="button" @click="openSelf"
-            class="px-6 py-4 rounded-2xl bg-amber-400 text-amber-950 font-black text-lg cursor-pointer active:scale-95 transition">
-            📚 {{ t('visits.self.open') }}
           </button>
           <button type="button" @click="cameraOn = !cameraOn"
             class="px-6 py-4 rounded-2xl bg-white/10 border border-white/20 font-bold text-lg cursor-pointer active:scale-95 transition">
