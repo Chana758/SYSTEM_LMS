@@ -178,39 +178,20 @@
       </div>
 
       <!-- Smart Features Showcase -->
-      <div class="pt-2">
+      <div v-if="smartTools.length" class="pt-2">
         <div class="mb-3 sm:mb-4">
           <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">{{ t('dashboard.smartTools') }}</h3>
           <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">{{ t('dashboard.smartToolsSubtitle') }}</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <SmartFeatureCard
-            :title="t('dashboard.aiChatbot')"
-            :description="t('dashboard.aiChatbotDesc')"
-            :icon="CpuChipIcon"
-            variant="chatbot"
-            to="/chatbot"
-          />
-          <SmartFeatureCard
-            :title="t('dashboard.aiRecommendations')"
-            :description="t('dashboard.aiRecommendationsDesc')"
-            :icon="SparklesIcon"
-            variant="recommendations"
-            to="/ai-recommendation"
-          />
-          <SmartFeatureCard
-            :title="t('dashboard.barcodeScanner')"
-            :description="t('dashboard.barcodeScannerDesc')"
-            :icon="QrCodeIcon"
-            variant="scanner"
-            to="/scanner"
-          />
-          <SmartFeatureCard
-            :title="t('dashboard.digitalLibrary')"
-            :description="t('dashboard.digitalLibraryDesc')"
-            :icon="DocumentTextIcon"
-            variant="digital-library"
-            to="/digital-library"
+            v-for="tool in smartTools"
+            :key="tool.key"
+            :title="tool.title"
+            :description="tool.description"
+            :icon="tool.icon"
+            :variant="tool.key"
+            :to="tool.to"
           />
         </div>
       </div>
@@ -224,6 +205,8 @@ import { formatMoney } from '@/utils/currencyHelper'
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '../store/dashboardStore'
+import { useAuthStore } from '@/features/auth/store/authStore'
+import { isDemoHiddenPath } from '@/middleware/demo'
 import QuickActions from '../components/QuickActions.vue'
 import RecentActivities from '../components/RecentActivities.vue'
 import RevenueChart from '../components/RevenueChart.vue'
@@ -234,9 +217,7 @@ import {
   UsersIcon,
   ArrowsRightLeftIcon,
   CpuChipIcon,
-  SparklesIcon,
   QrCodeIcon,
-  DocumentTextIcon,
   ExclamationTriangleIcon,
   BanknotesIcon,
   ExclamationCircleIcon,
@@ -244,6 +225,16 @@ import {
 
 const { t } = useI18n()
 const store = useDashboardStore()
+const authStore = useAuthStore()
+
+// E-books and recommendations are not finished, so they have no card here (same as the sidebar).
+// Demo accounts also lose the tools they cannot use.
+const smartTools = computed(() =>
+  [
+    { key: 'chatbot', title: t('dashboard.aiChatbot'), description: t('dashboard.aiChatbotDesc'), icon: CpuChipIcon, to: '/chatbot' },
+    { key: 'scanner', title: t('dashboard.barcodeScanner'), description: t('dashboard.barcodeScannerDesc'), icon: QrCodeIcon, to: '/scanner' },
+  ].filter((tool) => !(authStore.isDemo && isDemoHiddenPath(tool.to)))
+)
 
 // Safe accessors: the API may send decimals as strings ("12.50") or null lists,
 // which would otherwise crash the whole page during render.

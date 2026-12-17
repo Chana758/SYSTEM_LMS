@@ -7,7 +7,8 @@ const apiClient = axios.create({
     'Content-Type': 'application/json', 
     'Accept': 'application/json',
   },
-  timeout: 30000,
+  // The free demo server can need a minute to wake up; normal requests take well under a second
+  timeout: 90000,
 });
 
 export default apiClient;                                                                             

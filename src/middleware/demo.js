@@ -7,6 +7,9 @@ export const DEMO_HIDDEN_PATHS = [
   '/settings/card-approvals',
   '/chatbot',
   '/scanner',
+  // Not finished yet
+  '/digital-library',
+  '/ai-recommendation',
 ]
 
 export function isDemoHiddenPath(path) {

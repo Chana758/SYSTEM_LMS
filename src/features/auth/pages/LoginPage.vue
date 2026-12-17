@@ -68,6 +68,8 @@
           <p class="text-[12px] font-semibold text-slate-500">{{ $t('auth.loginSubtitle') }}</p>
         </div>
 
+        <DemoLogin v-if="IS_DEMO_SITE" :loading="authStore.loading" @login="handleLogin" />
+
         <LoginForm
           :loading="authStore.loading"
           :errors="authStore.errors"
@@ -75,7 +77,7 @@
         />
 
         <!-- Forgot Password Link -->
-        <div class="text-right -mt-2 md:-mt-3">
+        <div v-if="!IS_DEMO_SITE" class="text-right -mt-2 md:-mt-3">
           <router-link
             :to="{ name: 'forgot-password' }"
             class="inline-block py-1 text-[12px] font-bold text-[#17664b] hover:underline"
@@ -85,7 +87,7 @@
         </div>
 
         <!-- B2.2: imported students activate their own account -->
-        <div v-if="authConfig.activation_enabled" class="text-center -mt-1">
+        <div v-if="authConfig.activation_enabled && !IS_DEMO_SITE" class="text-center -mt-1">
           <router-link
             :to="{ name: 'activate-account' }"
             class="inline-block py-1 text-[12px] font-bold text-[#17664b] hover:underline"
@@ -102,7 +104,7 @@
         </div>
 
         <!-- Register Link (hidden when online registration is turned off, B3.1) -->
-        <div v-if="authConfig.registration_enabled" class="text-center pt-1 md:pt-2">
+        <div v-if="authConfig.registration_enabled && !IS_DEMO_SITE" class="text-center pt-1 md:pt-2">
           <p class="text-[12px] font-semibold text-slate-500">
             {{ $t('auth.noAccount') }}
             <router-link :to="{ name: 'register' }" class="text-[#17664b] font-bold hover:underline ml-1">
@@ -123,6 +125,8 @@ import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import { authService } from '../services/authService'
 import LoginForm from '../components/LoginForm.vue'
+import DemoLogin from '../components/DemoLogin.vue'
+import { IS_DEMO_SITE } from '../demo'
 import { useAuthStore } from '../store/authStore'
 import { useBrandingStore } from '@/stores/brandingStore'
 import defaultLogo from '@/assets/images/logoh6.jpg'
