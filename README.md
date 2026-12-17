@@ -38,8 +38,10 @@ Case study: a university library in Phnom Penh (practicum by Sam Channa and Vyza
 - `/catalog`: search the catalogue and see where a book is, without logging in.
 
 ### In progress
-- **Digital library:** read e-books (EPUB) in the browser. The reading rules are being redesigned.
-- **AI** book recommendations and a chatbot (prototype).
+The first two need careful rules, so they are hidden from the menu until the logic is right.
+- **Digital library (EPUB):** reading works in a first version. The rules come first: who may read, how many people at once, for how long, and which files the library has the right to share.
+- **Book recommendations:** a first version suggests books from the categories a member has borrowed. The logic still needs work: new members with no history, and books that are not on the shelf.
+- **Chatbot** (prototype).
 
 ### For everyone
 - Khmer and English, light and dark mode, works on phones and can be installed (PWA).
