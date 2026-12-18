@@ -6,6 +6,8 @@ Librarians run the door, the desk and the cash box; members find books, reserve 
 Built with **Vue 3**, **Pinia**, **Vue Router** and **Tailwind CSS 4**. It talks to a Laravel REST API.
 Case study: a university library in Phnom Penh (practicum by Sam Channa and Vyza).
 
+- **Live demo:** [smart-nexus-lms.vercel.app](https://smart-nexus-lms.vercel.app). Tap **Admin**, **Librarian** or **Member** on the login page.
+  Demo accounts are read-only and hold sample data. The free server sleeps, so the first login can take about a minute.
 - Backend (Laravel API): [Chana758/SYSTEM_LMS_API](https://github.com/Chana758/SYSTEM_LMS_API)
 
 ![Dashboard](docs/screenshots/dashboard-dark.jpg)
