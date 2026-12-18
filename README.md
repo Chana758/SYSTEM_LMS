@@ -39,11 +39,39 @@ Case study: a university library in Phnom Penh (practicum by Sam Channa and Vyza
 ### Public
 - `/catalog`: search the catalogue and see where a book is, without logging in.
 
-### In progress
-The first two need careful rules, so they are hidden from the menu until the logic is right.
-- **Digital library (EPUB):** reading works in a first version. The rules come first: who may read, how many people at once, for how long, and which files the library has the right to share.
-- **Book recommendations:** a first version suggests books from the categories a member has borrowed. The logic still needs work: new members with no history, and books that are not on the shelf.
-- **Chatbot** (prototype).
+### AI book recommendations
+Status: ✅ done · 🚧 in progress · 📋 planned. Unfinished parts are hidden from the menu (and from the demo) until they work.
+
+A hybrid recommender that learns from what members borrow and from what the books are about, then explains each suggestion in Khmer.
+It only suggests books the library really has, and puts books on the shelf first.
+
+| Feature | Where | Status |
+|---|---|---|
+| **Recommended for you**: top 10 books with a reason ("because you borrowed …") | Member home | 🚧 first version uses the categories a member borrowed |
+| **Similar books**: "people who borrowed this also borrowed …" | Book page, public catalogue | 📋 |
+| Khmer-aware matching of titles and descriptions (Khmer has no spaces between words) | Engine | 📋 |
+| New members get suggestions from their major and year | Member home | 📋 |
+| Shelf and availability on every suggestion, one tap to reserve | Member home | 📋 |
+| **Not interested** 👎 hides a book and similar ones | Member home | 📋 |
+| **Course reading lists**: lecturers or librarians attach books to a course; members get them for the courses they study | Courses page, member home | 📋 |
+| **Thesis helper**: type a topic in Khmer or English, get books and past theses on it | AI page | 📋 |
+| **Ask AI**: the chatbot answers from the library's own books, never invented ones | AI page | 🚧 prototype (Groq) |
+| **Books to buy**: books in high demand with few copies, and searches that found nothing | Librarian reports | 📋 |
+| **AI dashboard**: suggestions shown, opened and borrowed; accuracy (Hit Rate@10) against simple baselines | Admin | 📋 |
+| Members can turn recommendations off | Profile | 📋 |
+
+### E-books and theses
+The library shares theses, lecturers' handouts and books it has the right to share. They are read inside the app, not downloaded.
+
+| Feature | Status |
+|---|---|
+| Read in the app, reading progress, favourites | ✅ first version |
+| Access levels: **public**, **members**, **in the library only**, **abstract only** | 🚧 public and members |
+| Secure reading: short-lived links, watermark with the reader's name and ID, no download by default, reading log | 🚧 short-lived links |
+| **Continue reading** from the last page, bookmarks | 🚧 progress is saved |
+| **Thesis repository**: student, supervisor, year, faculty, major, abstract, keywords; search by any of them | 📋 |
+| Reading statistics for librarians | 📋 |
+| Files kept in cloud storage, so they survive server restarts | 📋 |
 
 ### For everyone
 - Khmer and English, light and dark mode, works on phones and can be installed (PWA).
