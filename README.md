@@ -139,7 +139,7 @@ To scan with the phone camera, use `npm run dev:phone`: the camera needs HTTPS.
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Preview the production build |
 
-`wrangler.jsonc` serves the built `dist/` folder as a single-page app on Cloudflare.
+The live demo runs on **Vercel**: `vercel.json` sends every page to `index.html`, so links such as `/books` work after a refresh.
 
 ---
 
