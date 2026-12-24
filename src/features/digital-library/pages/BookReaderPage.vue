@@ -47,7 +47,8 @@ onMounted(async () => {
 
   // Fetch a fresh 10-minute signed URL to actually load the file content —
   // the /show endpoint intentionally never returns the raw file path.
-  const result = await store.downloadEbook(route.params.id)
+  // /read (not /download): reading works even when downloading is off.
+  const result = await store.openEbook(route.params.id)
   if (result.success) {
     signedFileUrl.value = result.file_url
   }

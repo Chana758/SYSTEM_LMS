@@ -33,7 +33,8 @@
     "delete": "Delete",
     "deleting": "Deleting...",
     "deleteTitle": "Delete e-book",
-    "confirmDelete": "Are you sure you want to delete this e-book?"
+    "confirmDelete": "Are you sure you want to delete this e-book?",
+    "license": "License"
   },
   "reader": {
     "backToDetails": "Back to details",
@@ -50,7 +51,8 @@
   "download": {
     "download": "Download",
     "preparing": "Preparing...",
-    "downloadUnavailable": "Download Unavailable"
+    "downloadUnavailable": "Download Unavailable",
+    "readOnlineOnly": "Read online only"
   },
   "favorite": {
     "addToFavorites": "Add to Favorites",
@@ -86,6 +88,15 @@
     "saveChanges": "Save Changes",
     "addEbook": "Add E-book",
     "selectBookError": "Please select a book.",
-    "chooseFileError": "Please choose a file."
+    "chooseFileError": "Please choose a file.",
+    "licenseType": "License"
+  },
+  "license": {
+    "public_domain": "Public domain",
+    "school": "School material",
+    "licensed": "Author (licensed)",
+    "public_domainHint": "Free for everyone. Download can be allowed.",
+    "schoolHint": "The school's own material, free. Download can be allowed.",
+    "licensedHint": "An author's book under agreement: read online only, never downloadable."
   }
 }

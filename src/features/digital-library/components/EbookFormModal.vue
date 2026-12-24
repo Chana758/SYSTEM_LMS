@@ -60,8 +60,16 @@
           </div>
         </div>
 
-        <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300">
-          <input type="checkbox" v-model="form.is_downloadable" class="accent-emerald-600 w-4 h-4" />
+        <div>
+          <label :class="labelClass">{{ t('digitalLibrary.formModal.licenseType') }}</label>
+          <select v-model="form.license_type" :class="[inputClass, 'dark:[color-scheme:dark]']">
+            <option v-for="l in LICENSES" :key="l" :value="l">{{ t(`digitalLibrary.license.${l}`) }}</option>
+          </select>
+          <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">{{ t(`digitalLibrary.license.${form.license_type}Hint`) }}</p>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300" :class="{ 'opacity-50': isLicensed }">
+          <input type="checkbox" v-model="form.is_downloadable" :disabled="isLicensed" class="accent-emerald-600 w-4 h-4" />
           {{ t('digitalLibrary.formModal.allowDownload') }}
         </label>
 
@@ -81,7 +89,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import apiClient from '@/api/axios'
 import { useLibraryStore } from '../store/libraryStore'
@@ -110,8 +118,15 @@ const showResults = ref(false)
 const form = ref({
   format: props.ebook?.format || 'pdf',
   access_type: props.ebook?.access_type || 'member_only',
-  is_downloadable: props.ebook?.is_downloadable ?? true,
+  license_type: props.ebook?.license_type || 'school',
+  // EB1: new e-books are read online only unless staff allow downloading
+  is_downloadable: props.ebook?.is_downloadable ?? false,
 })
+
+// B8.1: an author's licensed book can never be downloaded
+const LICENSES = ['public_domain', 'school', 'licensed']
+const isLicensed = computed(() => form.value.license_type === 'licensed')
+watch(isLicensed, (on) => { if (on) form.value.is_downloadable = false }, { immediate: true })
 const selectedFile = ref(null)
 
 let searchTimeout = null
@@ -153,6 +168,7 @@ async function handleSubmit() {
   if (selectedFile.value) fd.append('file', selectedFile.value)
   fd.append('format', form.value.format)
   fd.append('access_type', form.value.access_type)
+  fd.append('license_type', form.value.license_type)
   fd.append('is_downloadable', form.value.is_downloadable ? 1 : 0)
 
   loading.value = true

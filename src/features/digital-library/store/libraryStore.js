@@ -60,6 +60,15 @@ export const useLibraryStore = defineStore('digitalLibrary', {
       }
     },
 
+    async openEbook(id) {
+      try {
+        const { data } = await ebookService.read(id)
+        return { success: true, ...data }
+      } catch (e) {
+        return { success: false, message: e.response?.data?.message || 'Could not open this e-book.' }
+      }
+    },
+
     async downloadEbook(id) {
       try {
         const { data } = await ebookService.download(id)

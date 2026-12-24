@@ -125,6 +125,7 @@ export const ENDPOINTS = {
     SHOW: (id) => `/ebooks/${id}`,
     UPDATE: (id) => `/ebooks/${id}`,
     DELETE: (id) => `/ebooks/${id}`,
+    READ: (id) => `/ebooks/${id}/read`,
     DOWNLOAD: (id) => `/ebooks/${id}/download`,
     GET_PROGRESS: (id) => `/ebooks/${id}/progress`,
     UPDATE_PROGRESS: (id) => `/ebooks/${id}/progress`,

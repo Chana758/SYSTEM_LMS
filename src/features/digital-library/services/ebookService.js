@@ -8,6 +8,10 @@ export const ebookService = {
   getEbook(id) {
     return apiClient.get(ENDPOINTS.EBOOKS.SHOW(id))
   },
+  // Short-lived link for the in-app reader; works even when downloading is off
+  read(id) {
+    return apiClient.post(ENDPOINTS.EBOOKS.READ(id))
+  },
   download(id) {
     return apiClient.post(ENDPOINTS.EBOOKS.DOWNLOAD(id))
   },

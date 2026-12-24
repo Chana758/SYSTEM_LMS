@@ -22,7 +22,8 @@ const { t } = useI18n()
 const props = defineProps({
   fileUrl: { type: String, required: true },
   ebookId: { type: [Number, String], required: true },
-  initialLocation: { type: String, default: null },
+  // last saved chapter, 1-based (saved as last_page, which must be >= 1)
+  initialChapter: { type: Number, default: null },
 })
 
 const store = useLibraryStore()
@@ -33,14 +34,15 @@ let book = null
 let rendition = null
 
 const saveProgress = debounce((location, pct) => {
-  // last_page here stores the CFI-derived spine index as a stand-in "page"
-  store.saveProgress(props.ebookId, location?.start?.index ?? 1, pct)
+  // last_page stores the chapter (spine index + 1, since the first chapter is index 0)
+  store.saveProgress(props.ebookId, (location?.start?.index ?? 0) + 1, pct)
 }, 1500)
 
 onMounted(() => {
   book = ePub(props.fileUrl)
   rendition = book.renderTo(viewerEl.value, { width: '100%', height: '100%' })
-  rendition.display(props.initialLocation || undefined)
+  // epub.js accepts a spine index here, so reopen at the saved chapter
+  rendition.display(props.initialChapter ? props.initialChapter - 1 : undefined)
 
   book.locations.generate(1000).then(() => {
     rendition.on('relocated', (location) => {

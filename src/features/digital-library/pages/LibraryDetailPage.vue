@@ -46,6 +46,10 @@
               <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ t('digitalLibrary.detail.access') }}</p>
               <p class="text-xs font-black text-slate-800 dark:text-white capitalize mt-0.5">{{ store.currentEbook.access_type === 'public' ? t('digitalLibrary.detail.accessPublic') : t('digitalLibrary.detail.accessMembersOnly') }}</p>
             </div>
+            <div v-if="store.currentEbook.license_type" class="bg-white dark:bg-slate-900/60 rounded-xl border-2 border-slate-200 dark:border-white/10 p-3 shadow-2xs">
+              <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ t('digitalLibrary.detail.license') }}</p>
+              <p class="text-xs font-black text-slate-800 dark:text-white mt-0.5">{{ t(`digitalLibrary.license.${store.currentEbook.license_type}`) }}</p>
+            </div>
             <div class="bg-white dark:bg-slate-900/60 rounded-xl border-2 border-slate-200 dark:border-white/10 p-3 shadow-2xs">
               <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ t('digitalLibrary.detail.views') }}</p>
               <p class="text-xs font-black text-slate-800 dark:text-white mt-0.5">{{ store.currentEbook.view_count }}</p>
