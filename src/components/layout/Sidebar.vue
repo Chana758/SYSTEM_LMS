@@ -148,7 +148,7 @@ const dashboardMenus = computed(() => [
 const coreMenus = computed(() => [
   { name: t('sidebar.menu.books'),          path: '/books',           icon: BookOpenIcon,            color: 'blue',    permission: ['admin', 'librarian', 'member'] },
   { name: t('sidebar.menu.myProfile'),      path: '/my-profile',      icon: UserCircleIcon,          color: 'violet',  permission: ['member'] },
-  { name: t('sidebar.menu.members'),        path: '/members',         icon: UsersIcon,               color: 'violet',  permission: ['admin'] },
+  { name: t('sidebar.menu.members'),        path: '/members',         icon: UsersIcon,               color: 'violet',  permission: ['admin', 'librarian'] },
   { name: t('sidebar.menu.librarians'),     path: '/staff',           icon: UserGroupIcon,           color: 'pink',    permission: ['admin'] },
 
   { name: t('sidebar.menu.myBorrows'),      path: '/my-borrows',      icon: ClockIcon,               color: 'emerald', permission: ['member'] },

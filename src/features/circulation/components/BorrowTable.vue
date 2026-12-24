@@ -45,7 +45,7 @@
             </div>
             <div>
               <p :class="lbl">{{ $t('circulation.renewals') }}</p>
-              <p class="font-bold text-slate-800 dark:text-slate-200">{{ item.renewed_count }} <span class="text-slate-400 dark:text-slate-600">/ 2</span></p>
+              <p class="font-bold text-slate-800 dark:text-slate-200">{{ item.renewed_count }} <span class="text-slate-400 dark:text-slate-600">/ {{ item.max_renewals ?? 2 }}</span></p>
             </div>
             <div v-if="role !== 'member'">
               <p :class="lbl">{{ $t('circulation.librarian') }}</p>
@@ -140,7 +140,7 @@
             <!-- Renewals -->
             <td class="px-5 py-4">
               <span class="font-bold text-slate-800 dark:text-slate-200">{{ item.renewed_count }}</span>
-              <span class="text-slate-400 dark:text-slate-600 font-bold"> / 2</span>
+              <span class="text-slate-400 dark:text-slate-600 font-bold"> / {{ item.max_renewals ?? 2 }}</span>
             </td>
 
             <!-- Librarian -->

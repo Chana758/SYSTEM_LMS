@@ -56,7 +56,7 @@
               <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 mt-3 pt-3 border-t border-slate-100 dark:border-white/10 text-xs text-slate-500 dark:text-slate-400 font-medium">
                 <p>{{ $t('circulation.borrowed') }}: <span class="text-slate-800 dark:text-slate-200 font-bold">{{ formatDate(b.borrow_date) }}</span></p>
                 <p>{{ $t('circulation.dueDate') }}: <span class="text-slate-800 dark:text-slate-200 font-bold">{{ formatDate(b.due_date) }}</span></p>
-                <p>{{ $t('circulation.renewals') }}: <span class="text-slate-800 dark:text-slate-200 font-bold">{{ b.renewed_count }} / 2</span></p>
+                <p>{{ $t('circulation.renewals') }}: <span class="text-slate-800 dark:text-slate-200 font-bold">{{ b.renewed_count }} / {{ b.max_renewals ?? 2 }}</span></p>
                 <p v-if="b.fines?.length">
                   {{ $t('circulation.myBorrows.fines') }}: <span class="text-rose-600 dark:text-rose-400 font-black font-mono">{{ totalFine(b) }}៛</span>
                 </p>
