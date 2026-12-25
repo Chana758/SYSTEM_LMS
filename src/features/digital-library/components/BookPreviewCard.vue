@@ -5,8 +5,8 @@
   >
     <div class="relative aspect-[3/4] bg-gray-100 dark:bg-slate-800 overflow-hidden">
       <img
-        v-if="ebook.book?.cover_image"
-        :src="coverUrl(ebook.book.cover_image)"
+        v-if="cover"
+        :src="cover"
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
       />
       <div v-else class="w-full h-full flex items-center justify-center text-4xl text-gray-300 dark:text-slate-600">📖</div>
@@ -36,15 +36,15 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDownTrayIcon } from '@heroicons/vue/24/outline'
+import { coverUrl } from '@/utils/coverUrl'
 
 const { t } = useI18n()
 
-defineProps({ ebook: { type: Object, required: true } })
+const props = defineProps({ ebook: { type: Object, required: true } })
 
-function coverUrl(path) {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL.replace('/api', '')
-  return `${baseUrl}/storage/${path}`
-}
+// null when there is no cover or no API base URL: the placeholder shows instead
+const cover = computed(() => coverUrl(props.ebook.book?.cover_image, { requireBase: true }))
 </script>

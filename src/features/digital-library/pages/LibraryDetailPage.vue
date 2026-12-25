@@ -19,8 +19,8 @@
         <!-- Book Cover Box -->
         <div class="w-40 sm:w-48 md:w-56 aspect-[3/4] rounded-xl overflow-hidden bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-white/10 flex-shrink-0 shadow-sm relative">
           <img
-            v-if="store.currentEbook.book?.cover_image"
-            :src="coverUrl(store.currentEbook.book.cover_image)"
+            v-if="cover"
+            :src="cover"
             class="w-full h-full object-cover"
           />
           <div v-else class="w-full h-full flex items-center justify-center text-4xl text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-slate-800">📖</div>
@@ -178,6 +178,7 @@ import { useAuthStore } from '@/features/auth/store/authStore'
 import DownloadButton from '../components/DownloadButton.vue'
 import FavoriteButton from '../components/FavoriteButton.vue'
 import EbookFormModal from '../components/EbookFormModal.vue'
+import { coverUrl } from '@/utils/coverUrl'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -192,10 +193,8 @@ const showDeleteConfirm = ref(false)
 const deleting = ref(false)
 const deleteError = ref('')
 
-function coverUrl(path) {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL.replace('/api', '')
-  return `${baseUrl}/storage/${path}`
-}
+// null when there is no cover or no API base URL: the placeholder shows instead
+const cover = computed(() => coverUrl(store.currentEbook?.book?.cover_image, { requireBase: true }))
 
 async function handleSaved() {
   showEditModal.value = false
