@@ -53,18 +53,32 @@ const error = ref('')
 const cssWidth = ref(0)
 const cssHeight = ref(0)
 let renderTask = null
+// pdfjs 6 removed PDFDocumentProxy.destroy(): free a document through its loading task.
+let loadingTask = null
+
+function closeDocument() {
+  if (renderTask) renderTask.cancel()
+  renderTask = null
+  if (loadingTask) loadingTask.destroy().catch(() => {})
+  loadingTask = null
+}
 
 async function load() {
   error.value = ''
+  closeDocument()
   pdf.value = null
   if (!props.fileUrl) return
+  const task = pdfjsLib.getDocument({ url: props.fileUrl })
+  loadingTask = task
   try {
-    const doc = await pdfjsLib.getDocument({ url: props.fileUrl }).promise
+    const doc = await task.promise
+    if (task !== loadingTask) return // replaced or unmounted while loading
     pdf.value = doc
     total.value = doc.numPages
     page.value = Math.min(Math.max(props.initialPage, 1), doc.numPages)
     await render()
   } catch (e) {
+    if (task !== loadingTask) return // destroyed on purpose, not a failure
     console.error('PDF load failed', e)
     error.value = t('digitalLibrary.reader.noFileToPreview')
   }
@@ -110,8 +124,8 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('resize', render)
-  if (renderTask) renderTask.cancel()
-  if (pdf.value) pdf.value.destroy()
+  closeDocument()
+  pdf.value = null
 })
 </script>
 
