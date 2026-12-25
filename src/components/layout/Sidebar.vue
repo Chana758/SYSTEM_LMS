@@ -167,7 +167,7 @@ const coreMenus = computed(() => [
 
 // Digital library and AI tools menu
 const smartMenus = computed(() => [
-  // { name: t('sidebar.menu.digitalLibrary'),  path: '/digital-library',   icon: DocumentTextIcon, color: 'teal',    permission: ['admin', 'librarian', 'member'] },
+  { name: t('sidebar.menu.digitalLibrary'),  path: '/digital-library',   icon: DocumentTextIcon, color: 'teal',    permission: ['admin', 'librarian', 'member'] },
   { name: t('sidebar.menu.aiChatbot'),       path: '/chatbot',           icon: CpuChipIcon,      color: 'cyan',    permission: ['admin', 'librarian', 'member'] },
   // { name: t('sidebar.menu.recommendations'), path: '/ai-recommendation', icon: SparklesIcon,     color: 'amber',   permission: ['admin', 'librarian', 'member'] },
   { name: t('sidebar.menu.scanner'),         path: '/scanner',           icon: QrCodeIcon,       color: 'indigo',  permission: ['admin', 'librarian'] },

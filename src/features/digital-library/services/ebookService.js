@@ -5,11 +5,29 @@ export const ebookService = {
   getEbooks(params) {
     return apiClient.get(ENDPOINTS.EBOOKS.LIST, { params })
   },
+  getCategories() {
+    return apiClient.get(ENDPOINTS.EBOOKS.CATEGORIES)
+  },
   getEbook(id) {
     return apiClient.get(ENDPOINTS.EBOOKS.SHOW(id))
   },
+  /**
+   * Where the reader loads the file from, and the login headers to send with it.
+   * pdf.js fetches it itself (httpHeaders); there is no link that works without login.
+   */
+  fileRequest(id) {
+    const base = (apiClient.defaults.baseURL || '').replace(/\/$/, '')
+    const url = new URL(base + ENDPOINTS.EBOOKS.FILE(id), window.location.href).href
+    const token = localStorage.getItem('access_token')
+    return { url, httpHeaders: token ? { Authorization: `Bearer ${token}` } : {} }
+  },
+  // The whole file as data (EPUB reader), sent with the login token like any API call
+  fileData(id) {
+    return apiClient.get(ENDPOINTS.EBOOKS.FILE(id), { responseType: 'arraybuffer' })
+  },
+  // The file to save (only when the e-book may be downloaded)
   download(id) {
-    return apiClient.post(ENDPOINTS.EBOOKS.DOWNLOAD(id))
+    return apiClient.post(ENDPOINTS.EBOOKS.DOWNLOAD(id), null, { responseType: 'blob' })
   },
   create(formData) {
     return apiClient.post(ENDPOINTS.EBOOKS.CREATE, formData, {

@@ -21,6 +21,7 @@
     "jspdf-autotable": "^5.0.8",
     "laravel-echo": "^2.4.0",
     "lodash": "^4.18.1",
+    "pdfjs-dist": "^6.5.438",
     "pinia": "^3.0.4",
     "pusher-js": "^8.6.0",
     "qrcode": "^1.5.4",

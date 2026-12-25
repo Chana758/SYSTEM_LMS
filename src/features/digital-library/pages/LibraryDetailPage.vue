@@ -1,5 +1,5 @@
 <template>
-  <div v-if="store.currentEbook" class="space-y-4 sm:space-y-6 pb-12">
+  <div v-if="loadState === 'ready' && store.currentEbook" class="space-y-4 sm:space-y-6 pb-12">
     <!-- Back Link -->
     <div class="inline-block">
       <router-link
@@ -19,8 +19,9 @@
         <!-- Book Cover Box -->
         <div class="w-40 sm:w-48 md:w-56 aspect-[3/4] rounded-xl overflow-hidden bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-white/10 flex-shrink-0 shadow-sm relative">
           <img
-            v-if="store.currentEbook.book?.cover_image"
-            :src="coverUrl(store.currentEbook.book.cover_image)"
+            v-if="cover && !coverFailed"
+            :src="cover"
+            @error="coverFailed = true"
             class="w-full h-full object-cover"
           />
           <div v-else class="w-full h-full flex items-center justify-center text-4xl text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-slate-800">📖</div>
@@ -45,6 +46,10 @@
             <div class="bg-white dark:bg-slate-900/60 rounded-xl border-2 border-slate-200 dark:border-white/10 p-3 shadow-2xs">
               <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ t('digitalLibrary.detail.access') }}</p>
               <p class="text-xs font-black text-slate-800 dark:text-white capitalize mt-0.5">{{ store.currentEbook.access_type === 'public' ? t('digitalLibrary.detail.accessPublic') : t('digitalLibrary.detail.accessMembersOnly') }}</p>
+            </div>
+            <div v-if="store.currentEbook.license_type" class="bg-white dark:bg-slate-900/60 rounded-xl border-2 border-slate-200 dark:border-white/10 p-3 shadow-2xs">
+              <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ t('digitalLibrary.detail.license') }}</p>
+              <p class="text-xs font-black text-slate-800 dark:text-white mt-0.5">{{ t(`digitalLibrary.license.${store.currentEbook.license_type}`) }}</p>
             </div>
             <div class="bg-white dark:bg-slate-900/60 rounded-xl border-2 border-slate-200 dark:border-white/10 p-3 shadow-2xs">
               <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{{ t('digitalLibrary.detail.views') }}</p>
@@ -158,6 +163,18 @@
     </div>
   </div>
 
+  <!-- Not found / could not load: say so instead of "Loading" forever -->
+  <div v-else-if="loadState === 'error'" class="flex flex-col items-center text-center py-20 px-4 gap-3" role="alert">
+    <p class="text-4xl">📕</p>
+    <p class="text-base font-black text-slate-800 dark:text-white">{{ loadError }}</p>
+    <router-link
+      :to="{ name: 'library-home-page' }"
+      class="inline-flex items-center gap-2 mt-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/30 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+    >
+      <span>←</span> {{ t('digitalLibrary.reader.backToLibrary') }}
+    </router-link>
+  </div>
+
   <!-- Loading State -->
   <div v-else class="text-center py-24 text-slate-400 dark:text-slate-500 font-bold text-xs uppercase tracking-widest">
     {{ t('digitalLibrary.detail.loading') }}
@@ -165,7 +182,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { BookOpenIcon, PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
@@ -174,6 +191,7 @@ import { useAuthStore } from '@/features/auth/store/authStore'
 import DownloadButton from '../components/DownloadButton.vue'
 import FavoriteButton from '../components/FavoriteButton.vue'
 import EbookFormModal from '../components/EbookFormModal.vue'
+import { coverUrl } from '@/utils/coverUrl'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -188,10 +206,11 @@ const showDeleteConfirm = ref(false)
 const deleting = ref(false)
 const deleteError = ref('')
 
-function coverUrl(path) {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL.replace('/api', '')
-  return `${baseUrl}/storage/${path}`
-}
+// null when there is no cover or no API base URL: the placeholder shows instead
+const cover = computed(() => coverUrl(store.currentEbook?.book?.cover_image, { requireBase: true }))
+// a broken or missing image file also shows the placeholder
+const coverFailed = ref(false)
+watch(cover, () => { coverFailed.value = false })
 
 async function handleSaved() {
   showEditModal.value = false
@@ -213,5 +232,23 @@ async function handleDelete() {
   }
 }
 
-onMounted(() => store.fetchEbook(route.params.id))
+const loadState = ref('loading') // loading | ready | error
+const loadError = ref('')
+
+async function loadEbook() {
+  loadState.value = 'loading'
+  const id = route.params.id
+  const result = await store.fetchEbook(id)
+  if (result.success && String(store.currentEbook?.id) === String(id)) {
+    loadState.value = 'ready'
+    return
+  }
+  // 404: our own words, not the server's "No query results for model ..."
+  loadError.value = result.status === 404
+    ? t('digitalLibrary.reader.notFound')
+    : result.message || t('digitalLibrary.reader.loadFailed')
+  loadState.value = 'error'
+}
+
+onMounted(loadEbook)
 </script>
