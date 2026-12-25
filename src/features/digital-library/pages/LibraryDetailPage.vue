@@ -1,5 +1,5 @@
 <template>
-  <div v-if="store.currentEbook" class="space-y-4 sm:space-y-6 pb-12">
+  <div v-if="loadState === 'ready' && store.currentEbook" class="space-y-4 sm:space-y-6 pb-12">
     <!-- Back Link -->
     <div class="inline-block">
       <router-link
@@ -163,6 +163,18 @@
     </div>
   </div>
 
+  <!-- Not found / could not load: say so instead of "Loading" forever -->
+  <div v-else-if="loadState === 'error'" class="flex flex-col items-center text-center py-20 px-4 gap-3" role="alert">
+    <p class="text-4xl">📕</p>
+    <p class="text-base font-black text-slate-800 dark:text-white">{{ loadError }}</p>
+    <router-link
+      :to="{ name: 'library-home-page' }"
+      class="inline-flex items-center gap-2 mt-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/30 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+    >
+      <span>←</span> {{ t('digitalLibrary.reader.backToLibrary') }}
+    </router-link>
+  </div>
+
   <!-- Loading State -->
   <div v-else class="text-center py-24 text-slate-400 dark:text-slate-500 font-bold text-xs uppercase tracking-widest">
     {{ t('digitalLibrary.detail.loading') }}
@@ -220,5 +232,23 @@ async function handleDelete() {
   }
 }
 
-onMounted(() => store.fetchEbook(route.params.id))
+const loadState = ref('loading') // loading | ready | error
+const loadError = ref('')
+
+async function loadEbook() {
+  loadState.value = 'loading'
+  const id = route.params.id
+  const result = await store.fetchEbook(id)
+  if (result.success && String(store.currentEbook?.id) === String(id)) {
+    loadState.value = 'ready'
+    return
+  }
+  // 404: our own words, not the server's "No query results for model ..."
+  loadError.value = result.status === 404
+    ? t('digitalLibrary.reader.notFound')
+    : result.message || t('digitalLibrary.reader.loadFailed')
+  loadState.value = 'error'
+}
+
+onMounted(loadEbook)
 </script>

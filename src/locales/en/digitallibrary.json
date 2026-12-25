@@ -40,6 +40,8 @@
     "backToDetails": "Back to details",
     "loading": "Loading e-book reader...",
     "loadFailed": "Could not open this e-book.",
+    "notFound": "This e-book was not found. It may have been removed.",
+    "fileMissing": "The file of this e-book is missing. Please tell the library staff.",
     "tryAgain": "Try again",
     "backToLibrary": "Back to the digital library",
     "mobiNotSupported": "MOBI format preview isn't supported in-browser.",

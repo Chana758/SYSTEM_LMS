@@ -56,7 +56,7 @@ export const useLibraryStore = defineStore('digitalLibrary', {
         return { success: true }
       } catch (e) {
         this.error = e.response?.data?.message || 'E-book not found.'
-        return { success: false, message: this.error }
+        return { success: false, status: e.response?.status, message: this.error }
       } finally {
         this.loading = false
       }

@@ -73,7 +73,8 @@ async function load() {
   const ebook = await store.fetchEbook(id)
   // Also guards against showing the e-book opened before this one
   if (!ebook.success || String(store.currentEbook?.id) !== String(id)) {
-    errorDetail.value = ebook.message || ''
+    // 404: our own words, not the server's "No query results for model ..."
+    errorDetail.value = ebook.status === 404 ? t('digitalLibrary.reader.notFound') : ebook.message || ''
     status.value = 'error'
     return
   }
@@ -85,14 +86,21 @@ async function load() {
 
 // The file itself failed (missing, no access, damaged): same message, Try again, way back
 function onReaderError(e) {
-  const data = e?.response?.data
-  let message = ''
-  if (data instanceof ArrayBuffer) {
-    try { message = JSON.parse(new TextDecoder().decode(data))?.message || '' } catch { /* not JSON */ }
+  // pdf.js puts the HTTP status on the error, axios (EPUB) on e.response
+  const httpStatus = e?.response?.status ?? e?.status
+  if (httpStatus === 404) {
+    // The e-book itself was found just before, so its file is what is missing
+    errorDetail.value = t('digitalLibrary.reader.fileMissing')
   } else {
-    message = data?.message || ''
+    const data = e?.response?.data
+    let message = ''
+    if (data instanceof ArrayBuffer) {
+      try { message = JSON.parse(new TextDecoder().decode(data))?.message || '' } catch { /* not JSON */ }
+    } else {
+      message = data?.message || ''
+    }
+    errorDetail.value = message
   }
-  errorDetail.value = message
   status.value = 'error'
 }
 
