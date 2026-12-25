@@ -55,4 +55,21 @@ export const ebookService = {
   getMyFavorites(params) {
     return apiClient.get(ENDPOINTS.EBOOKS.MY_FAVORITES, { params })
   },
+
+  // B8.3: e-book pass. Prices always come from the server (buying sends only the currency).
+  getPassPlans() {
+    return apiClient.get(ENDPOINTS.EBOOK_PASS.PLANS)
+  },
+  getMyPass() {
+    return apiClient.get(ENDPOINTS.EBOOK_PASS.MINE)
+  },
+  updatePassPlan(planId, payload) {
+    return apiClient.put(ENDPOINTS.EBOOK_PASS.UPDATE_PLAN(planId), payload)
+  },
+  getPassSettings() {
+    return apiClient.get(ENDPOINTS.EBOOK_PASS.SETTINGS)
+  },
+  updatePassSettings(payload) {
+    return apiClient.put(ENDPOINTS.EBOOK_PASS.SETTINGS, payload)
+  },
 }

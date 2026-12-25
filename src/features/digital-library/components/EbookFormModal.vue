@@ -83,8 +83,19 @@
           <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">{{ t(`digitalLibrary.license.${form.license_type}Hint`) }}</p>
         </div>
 
-        <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300" :class="{ 'opacity-50': isLicensed }">
-          <input type="checkbox" v-model="form.is_downloadable" :disabled="isLicensed" class="accent-emerald-600 w-4 h-4" />
+        <!-- B8.3: read with an e-book pass; never for public-domain books -->
+        <div>
+          <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300" :class="{ 'opacity-50': isPublicDomain }">
+            <input type="checkbox" v-model="form.is_paid" :disabled="isPublicDomain" class="accent-amber-500 w-4 h-4" />
+            🎫 {{ t('digitalLibrary.formModal.paidEbook') }}
+          </label>
+          <p class="text-xs text-gray-500 dark:text-slate-400 mt-1 ml-6">
+            {{ isPublicDomain ? t('digitalLibrary.formModal.paidNotPublicDomain') : t('digitalLibrary.formModal.paidHint') }}
+          </p>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300" :class="{ 'opacity-50': downloadLocked }">
+          <input type="checkbox" v-model="form.is_downloadable" :disabled="downloadLocked" class="accent-emerald-600 w-4 h-4" />
           {{ t('digitalLibrary.formModal.allowDownload') }}
         </label>
 
@@ -140,12 +151,19 @@ const form = ref({
   license_type: props.ebook?.license_type || 'school',
   // EB1: new e-books are read online only unless staff allow downloading
   is_downloadable: props.ebook?.is_downloadable ?? false,
+  is_paid: props.ebook?.is_paid ?? false,
 })
 
 // B8.1: an author's licensed book can never be downloaded
 const LICENSES = ['public_domain', 'school', 'licensed']
 const isLicensed = computed(() => form.value.license_type === 'licensed')
 watch(isLicensed, (on) => { if (on) form.value.is_downloadable = false }, { immediate: true })
+
+// B8.3: a paid e-book is online only; a public-domain book can never be paid (the server checks too)
+const isPublicDomain = computed(() => form.value.license_type === 'public_domain')
+watch(isPublicDomain, (on) => { if (on) form.value.is_paid = false }, { immediate: true })
+watch(() => form.value.is_paid, (on) => { if (on) form.value.is_downloadable = false }, { immediate: true })
+const downloadLocked = computed(() => isLicensed.value || form.value.is_paid)
 const selectedFile = ref(null)
 
 let searchTimeout = null
@@ -228,6 +246,7 @@ async function handleSubmit() {
   fd.append('access_type', form.value.access_type)
   fd.append('license_type', form.value.license_type)
   fd.append('is_downloadable', form.value.is_downloadable ? 1 : 0)
+  fd.append('is_paid', form.value.is_paid ? 1 : 0)
 
   loading.value = true
   const result = isEdit.value

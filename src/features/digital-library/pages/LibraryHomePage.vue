@@ -19,6 +19,13 @@
         >
           <HeartIcon class="w-4 h-4 text-rose-500 dark:text-rose-400" /> {{ t('digitalLibrary.myFavorites') }}
         </router-link>
+        <router-link
+          v-if="!isStaff"
+          :to="{ name: 'ebook-pass-page' }"
+          class="flex-1 sm:flex-none justify-center flex items-center gap-2 bg-amber-50 dark:bg-amber-500/10 border-2 border-amber-200 dark:border-amber-400/25 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-500/20 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-2xs"
+        >
+          🎫 {{ t('digitalLibrary.pass.myPassButton') }}
+        </router-link>
         <button
           v-if="isStaff"
           @click="showAddModal = true"

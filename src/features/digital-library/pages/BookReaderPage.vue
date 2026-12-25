@@ -24,6 +24,27 @@
     </div>
   </div>
 
+  <!-- B8.3: paid e-book, no pass: our own words and the way to a pass -->
+  <div v-else-if="status === 'pass'" class="flex flex-col items-center text-center py-20 px-4 gap-3" role="alert">
+    <p class="text-4xl">🎫</p>
+    <p class="text-base font-black text-slate-800 dark:text-white">{{ t('digitalLibrary.pass.needPassTitle') }}</p>
+    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md">{{ t('digitalLibrary.pass.needPass') }}</p>
+    <div class="flex flex-wrap justify-center gap-2 mt-2">
+      <router-link
+        :to="{ name: 'ebook-pass-page', query: { book: route.params.id } }"
+        class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-colors"
+      >
+        {{ t('digitalLibrary.pass.buyToRead') }}
+      </router-link>
+      <router-link
+        :to="{ name: 'library-home-page' }"
+        class="inline-flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/30 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+      >
+        <span>←</span> {{ t('digitalLibrary.reader.backToLibrary') }}
+      </router-link>
+    </div>
+  </div>
+
   <!-- Loading failed: say so instead of "Loading" forever -->
   <div v-else-if="status === 'error'" class="flex flex-col items-center text-center py-20 px-4 gap-3" role="alert">
     <p class="text-4xl">📕</p>
@@ -62,7 +83,7 @@ import DownloadButton from '../components/DownloadButton.vue'
 const { t } = useI18n()
 const route = useRoute()
 const store = useLibraryStore()
-const status = ref('loading') // loading | ready | error
+const status = ref('loading') // loading | ready | pass | error
 const errorDetail = ref('')
 
 async function load() {
@@ -79,6 +100,12 @@ async function load() {
     return
   }
 
+  // Paid e-book without a pass: do not even try the file (it would answer 402)
+  if (store.currentEbook.can_read === false) {
+    status.value = 'pass'
+    return
+  }
+
   // The viewer then loads the file itself with the login token (/file, inline only;
   // reading works even when downloading is off). The server re-checks access each time.
   status.value = 'ready'
@@ -88,6 +115,11 @@ async function load() {
 function onReaderError(e) {
   // pdf.js puts the HTTP status on the error, axios (EPUB) on e.response
   const httpStatus = e?.response?.status ?? e?.status
+  if (httpStatus === 402) {
+    // EBOOK_PASS_REQUIRED (e.g. the pass ended while reading): never the server's text
+    status.value = 'pass'
+    return
+  }
   if (httpStatus === 404) {
     // The e-book itself was found just before, so its file is what is missing
     errorDetail.value = t('digitalLibrary.reader.fileMissing')

@@ -14,6 +14,10 @@ export const paymentService = {
   payDepositByKhqr(memberId, currency = 'KHR') {
     return apiClient.post(`/members/${memberId}/deposit/khqr`, { currency })
   },
+  // B8.3: an e-book pass. Only the currency is sent: the price comes from the plan on the server.
+  payEbookPassByKhqr(planId, currency = 'KHR') {
+    return apiClient.post(`/ebook-plans/${planId}/khqr`, { currency })
+  },
   myDeposit() {
     return apiClient.get('/my-deposit')
   },

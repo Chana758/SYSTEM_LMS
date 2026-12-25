@@ -135,6 +135,14 @@ export const ENDPOINTS = {
     TOGGLE_FAVORITE: (id) => `/ebooks/${id}/favorite`,
     MY_FAVORITES: '/my-favorites',
   },
+  // B8.3: e-book pass (one pass opens every paid e-book)
+  EBOOK_PASS: {
+    PLANS: '/ebook-plans',
+    MINE: '/my-ebook-pass',
+    BUY: (planId) => `/ebook-plans/${planId}/khqr`,
+    UPDATE_PLAN: (planId) => `/ebook-plans/${planId}`, // admin
+    SETTINGS: '/ebook-settings', // admin
+  },
 
   PREFERENCES: {
     SHOW: '/auth/profile/preferences',

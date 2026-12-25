@@ -159,7 +159,7 @@
                   </div>
                 </td>
                 <td class="px-5 py-4">
-                  <span class="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-black border" :class="purposeCls(p.purpose)">{{ t(`fines.payments.purpose.${p.purpose}`, p.purpose) }}</span>
+                  <span class="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-black border whitespace-nowrap" :class="purposeCls(p.purpose)">{{ t(`fines.payments.purpose.${p.purpose}`, p.purpose) }}</span>
                 </td>
                 <td class="px-5 py-4">
                   <span class="inline-flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
@@ -189,10 +189,20 @@
                   </span>
                 </td>
                 <td class="px-5 py-4 text-right">
-                  <button v-if="['paid', 'refunded'].includes(p.status)" type="button" @click="receiptId = p.id" :title="t('fines.receipt.title')"
-                    class="w-8 h-8 rounded-lg border border-slate-300 dark:border-white/15 inline-flex items-center justify-center text-slate-500 hover:text-emerald-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer">
-                    <PrinterIcon class="w-4 h-4" />
-                  </button>
+                  <div class="inline-flex items-center justify-end gap-1.5">
+                    <button v-if="canSimulate(p)" type="button" :disabled="actionBusy === p.id" @click="simulate(p)"
+                      class="px-2.5 h-8 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-black whitespace-nowrap cursor-pointer disabled:opacity-50">
+                      {{ t('fines.khqr.simulate') }}
+                    </button>
+                    <button v-else-if="canConfirm(p)" type="button" @click="openConfirm(p)"
+                      class="px-2.5 h-8 rounded-lg border border-amber-400 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 text-[10px] font-black whitespace-nowrap cursor-pointer">
+                      {{ t('fines.payments.confirmReceived') }}
+                    </button>
+                    <button v-if="['paid', 'refunded'].includes(p.status)" type="button" @click="receiptId = p.id" :title="t('fines.receipt.title')"
+                      class="w-8 h-8 rounded-lg border border-slate-300 dark:border-white/15 inline-flex items-center justify-center text-slate-500 hover:text-emerald-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer">
+                      <PrinterIcon class="w-4 h-4" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -230,6 +240,16 @@
               <PrinterIcon class="w-3.5 h-3.5" />{{ t('fines.receipt.title') }}
             </button>
           </div>
+          <div v-if="canSimulate(p) || canConfirm(p)" class="mt-3">
+            <button v-if="canSimulate(p)" type="button" :disabled="actionBusy === p.id" @click="simulate(p)"
+              class="w-full h-10 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black cursor-pointer disabled:opacity-50">
+              {{ t('fines.khqr.simulate') }}
+            </button>
+            <button v-else type="button" @click="openConfirm(p)"
+              class="w-full h-10 rounded-xl border-2 border-amber-400 text-amber-700 dark:text-amber-300 text-xs font-black cursor-pointer">
+              {{ t('fines.payments.confirmReceived') }}
+            </button>
+          </div>
         </div>
       </div>
     </template>
@@ -249,6 +269,28 @@
       </template>
     </div>
 
+    <!-- 06/12 + B8.3: ACLEDA-to-ACLEDA payments never reach Bakong, and staff cannot open a
+         member's own QR (e.g. an e-book pass): confirm here with the bank's reference -->
+    <div v-if="confirming" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4" @click.self="closeConfirm">
+      <form @submit.prevent="submitConfirm" class="w-full sm:max-w-sm bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 space-y-3">
+        <h2 class="text-base font-black text-slate-900 dark:text-white">{{ t('fines.payments.confirmReceived') }}</h2>
+        <div class="text-xs bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 space-y-1">
+          <p class="flex justify-between gap-2"><span class="text-slate-500">{{ t('fines.payments.member') }}</span><b class="truncate">{{ confirming.user?.name || '—' }}</b></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">{{ t('fines.payments.purposeLabel') }}</span><b>{{ t(`fines.payments.purpose.${confirming.purpose}`, confirming.purpose) }}</b></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">{{ t('fines.payments.amount') }}</span><b>{{ formatIn(confirming.amount, confirming.currency) }}</b></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">{{ t('fines.payments.reference') }}</span><b class="font-mono">{{ confirming.tran_id }}</b></p>
+        </div>
+        <p class="text-[11px] font-semibold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-400/40 rounded-xl p-3">{{ t('fines.khqr.manualHint') }}</p>
+        <input v-model.trim="confirmRef" type="text" minlength="4" maxlength="40" required :placeholder="t('fines.khqr.manualRef')"
+          class="w-full h-11 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 text-sm font-mono outline-none focus:border-amber-500" />
+        <p v-if="confirmError" class="text-[11px] font-bold text-rose-600">{{ confirmError }}</p>
+        <div class="flex gap-2">
+          <button type="button" @click="closeConfirm" class="flex-1 h-10 rounded-xl border border-slate-300 dark:border-white/15 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">{{ t('fines.khqr.manualCancel') }}</button>
+          <button type="submit" :disabled="confirmBusy || confirmRef.length < 4" class="flex-1 h-10 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50">{{ t('fines.khqr.manualConfirm') }}</button>
+        </div>
+      </form>
+    </div>
+
     <ReceiptModal v-if="receiptId" :payment-id="receiptId" @close="receiptId = null" />
     <CashClosingModal v-if="showClosing" @close="showClosing = false" />
   </div>
@@ -259,6 +301,7 @@ import { useCashierStore } from '../store/cashierStore'
 const cashier = useCashierStore()
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useToast } from 'vue-toastification'
 import {
   ReceiptPercentIcon, BanknotesIcon, QrCodeIcon, ArrowUturnLeftIcon,
   CheckBadgeIcon, MagnifyingGlassIcon, CalendarDaysIcon, PrinterIcon,
@@ -269,9 +312,10 @@ import { paymentService } from '../services/paymentService'
 import { formatMoney, formatIn } from '@/utils/currencyHelper'
 
 const { t } = useI18n()
+const toast = useToast()
 
 const statuses = ['paid', 'pending', 'refunded', 'expired', 'failed', 'cancelled']
-const purposes = ['fine', 'deposit', 'deposit_refund', 'counter']
+const purposes = ['fine', 'deposit', 'deposit_refund', 'counter', 'ebook_pass']
 const inputCls =
   'w-full min-w-0 border border-slate-300 dark:border-white/15 rounded-xl py-3 sm:py-2.5 text-base sm:text-xs font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:outline-emerald-600 shadow-2xs'
 
@@ -324,6 +368,7 @@ const PURPOSE_CLS = {
   fine: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30',
   deposit: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/30',
   deposit_refund: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/10 dark:text-violet-300 dark:border-violet-500/30',
+  ebook_pass: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30',
 }
 const STATUS = {
   paid: ['bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800', 'bg-emerald-500'],
@@ -399,6 +444,66 @@ async function load(n = 1) {
     lastPage.value = data.last_page || 1
   } finally {
     loading.value = false
+  }
+}
+
+// ---- KHQR rows still open (pending / expired, under 24 hours): the server allows confirming those
+const DAY_MS = 24 * 60 * 60 * 1000
+const isOpenKhqr = (p) => p.method === 'khqr'
+  && ['pending', 'expired'].includes(p.status)
+  && p.created_at && Date.now() - new Date(p.created_at).getTime() < DAY_MS
+const canSimulate = (p) => isOpenKhqr(p) && p.provider === 'fake' // test mode only
+const canConfirm = (p) => isOpenKhqr(p) && p.provider !== 'fake'
+
+const confirming = ref(null)
+const confirmRef = ref('')
+const confirmBusy = ref(false)
+const confirmError = ref('')
+const actionBusy = ref(null)
+
+const firstError = (e) => {
+  const d = e.response?.data
+  return (d?.errors && Object.values(d.errors)[0]?.[0]) || d?.message || t('fines.khqr.genericError')
+}
+
+function openConfirm(p) {
+  confirming.value = p
+  confirmRef.value = ''
+  confirmError.value = ''
+}
+function closeConfirm() {
+  if (!confirmBusy.value) confirming.value = null
+}
+
+async function submitConfirm() {
+  if (confirmBusy.value || confirmRef.value.length < 4) return
+  confirmBusy.value = true
+  confirmError.value = ''
+  try {
+    await paymentService.confirmReceived(confirming.value.id, confirmRef.value)
+    confirming.value = null
+    toast.success(t('fines.payments.confirmedToast'))
+    await load(page.value)
+  } catch (e) {
+    confirmError.value = firstError(e)
+  } finally {
+    confirmBusy.value = false
+  }
+}
+
+async function simulate(p) {
+  actionBusy.value = p.id
+  try {
+    const { data } = await paymentService.simulatePaid(p.id)
+    // An expired test QR is picked up by the background check (every minute) instead
+    toast[data.status === 'paid' ? 'success' : 'info'](
+      data.status === 'paid' ? t('fines.payments.simulatedToast') : t('fines.payments.simulatedLaterToast')
+    )
+    await load(page.value)
+  } catch (e) {
+    toast.error(firstError(e))
+  } finally {
+    actionBusy.value = null
   }
 }
 

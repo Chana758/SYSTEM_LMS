@@ -167,7 +167,8 @@
       "deposit": "Deposit",
       "deposit_refund": "Deposit refund",
       "ebook_rental": "E-book rental",
-      "counter": "Cashier"
+      "counter": "Cashier",
+      "ebook_pass": "E-book pass"
     },
     "loading": "Loading...",
     "emptyHint": "When members pay a fine or deposit by KHQR, or in cash at the desk, it shows up here.",
@@ -195,7 +196,11 @@
     "found": "{n} payments found",
     "countBadge": "{n} paid",
     "desk": "Desk",
-    "chargedIn": "paid as {amount}"
+    "chargedIn": "paid as {amount}",
+    "confirmReceived": "Confirm received",
+    "confirmedToast": "Payment confirmed. Admins were alerted.",
+    "simulatedToast": "Test payment marked as paid.",
+    "simulatedLaterToast": "Test payment marked. The background check will record it within a few minutes."
   },
   "deposit": {
     "title": "Deposit",

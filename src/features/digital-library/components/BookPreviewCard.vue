@@ -21,6 +21,10 @@
       <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-black/60 text-white">
         {{ ebook.format }}
       </span>
+      <!-- B8.3: read with an e-book pass -->
+      <span v-if="ebook.is_paid" class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide bg-amber-400 text-amber-950 shadow-sm">
+        🎫 {{ t('digitalLibrary.pass.badge') }}
+      </span>
     </div>
 
     <div class="p-3">

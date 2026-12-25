@@ -33,6 +33,9 @@
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-2 border-emerald-200 dark:border-emerald-400/25 mb-3 shadow-2xs">
               {{ store.currentEbook.book?.category?.name || '—' }}
             </span>
+            <span v-if="store.currentEbook.is_paid" class="inline-flex items-center gap-1 ml-2 px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border-2 border-amber-200 dark:border-amber-400/25 mb-3 shadow-2xs">
+              🎫 {{ t('digitalLibrary.pass.badge') }}
+            </span>
             <h1 class="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight break-words">{{ store.currentEbook.book?.title }}</h1>
             <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-wider">{{ t('digitalLibrary.detail.author') }}: <span class="text-slate-700 dark:text-slate-200">{{ store.currentEbook.book?.author }}</span></p>
           </div>
@@ -77,8 +80,21 @@
           </div>
 
           <!-- Action Buttons (all in one row; Edit/Delete only for admin / librarian) -->
+          <!-- B8.3: paid e-book and no pass yet: the details stay, reading needs a pass -->
+          <p v-if="!canRead" class="rounded-xl border-2 border-amber-200 dark:border-amber-400/25 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-xs font-bold text-amber-900 dark:text-amber-200">
+            {{ t('digitalLibrary.pass.needPass') }}
+          </p>
+
           <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-4 border-t border-slate-200/80 dark:border-white/10">
             <router-link
+              v-if="!canRead"
+              :to="{ name: 'ebook-pass-page', query: { book: store.currentEbook.id } }"
+              class="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-5 py-3 sm:py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+            >
+              🎫 {{ t('digitalLibrary.pass.buyToRead') }}
+            </router-link>
+            <router-link
+              v-else
               :to="{ name: 'book-reader-page', params: { id: store.currentEbook.id } }"
               class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white px-5 py-3 sm:py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
             >
@@ -200,6 +216,8 @@ const store = useLibraryStore()
 const authStore = useAuthStore()
 
 const isStaff = computed(() => ['admin', 'librarian'].includes(authStore.role))
+// B8.3: the server says whether this user may open the file (an older API sends nothing: allowed)
+const canRead = computed(() => store.currentEbook?.can_read !== false)
 
 const showEditModal = ref(false)
 const showDeleteConfirm = ref(false)

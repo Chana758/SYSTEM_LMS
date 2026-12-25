@@ -135,7 +135,7 @@ import { formatIn } from '@/utils/currencyHelper'
 import ReceiptModal from './ReceiptModal.vue'
 import { useCurrencyStore } from '@/stores/currencyStore'
 
-// Pass either a fine, or the member id whose deposit is being paid
+// Pass a fine, the member id whose deposit is being paid, or an e-book pass plan
 const props = defineProps({
   fine: { type: Object, default: null },
   depositMemberId: { type: [Number, String], default: null },
@@ -144,6 +144,8 @@ const props = defineProps({
   currency: { type: String, default: '' },
   // 05/12: cashier — any amount typed by staff: { amountKhr, note }
   counter: { type: Object, default: null },
+  // B8.3: id of the e-book pass plan the member is buying
+  ebookPlanId: { type: [Number, String], default: null },
 })
 const emit = defineEmits(['close', 'paid'])
 
@@ -217,6 +219,8 @@ async function start() {
   try {
     const { data } = props.counter
       ? await paymentService.counter(props.counter.amountKhr, currency.value, props.counter.note)
+      : props.ebookPlanId
+      ? await paymentService.payEbookPassByKhqr(props.ebookPlanId, currency.value)
       : props.fine
       ? await paymentService.payFineByKhqr(props.fine.id, currency.value)
       : await paymentService.payDepositByKhqr(props.depositMemberId, currency.value)

@@ -103,7 +103,10 @@
     "noBooksFound": "No books found for “{query}”.",
     "noBooksFoundHint": "Try typing only part of the title or the author's name. If the book is not in the catalogue yet, add it on the Books page first.",
     "bookSearchFailed": "Could not search for books. Check your connection and try again.",
-    "licenseType": "License"
+    "licenseType": "License",
+    "paidEbook": "Paid e-book (read with an e-book pass)",
+    "paidHint": "Members need an e-book pass to read it. Paid e-books are online only: download is turned off.",
+    "paidNotPublicDomain": "A public-domain book (copyright expired) cannot be paid."
   },
   "license": {
     "public_domain": "Public domain (copyright expired)",
@@ -112,5 +115,49 @@
     "public_domainHint": "Copyright has expired: free for everyone. Download can be allowed.",
     "schoolHint": "The school's own material, free. Download can be allowed.",
     "licensedHint": "An author's book under agreement: read online only, never downloadable."
+  },
+  "pass": {
+    "badge": "Pass",
+    "title": "E-book pass",
+    "subtitle": "One pass opens every paid e-book in the digital library.",
+    "myPassButton": "My e-book pass",
+    "myPass": "My pass",
+    "activeUntil": "Active until {date}",
+    "noPass": "You do not have an e-book pass yet.",
+    "upcoming": "{months}-month pass, from {start} to {end}",
+    "paidUntil": "Paid until {date}",
+    "freeForYou": "You already read paid e-books for free, so you do not need a pass.",
+    "choosePlan": "Choose a pass",
+    "renew": "Add more time",
+    "months": "{n}-month pass",
+    "schoolPrice": "School price",
+    "buy": "Pay by KHQR",
+    "payTitle": "{n}-month e-book pass",
+    "noPlans": "No e-book pass is on sale right now.",
+    "onlineOnly": "Paid e-books are read online only and cannot be downloaded. Renewing early adds the time after your current pass.",
+    "waitingTitle": "Waiting for the bank",
+    "waitingHint": "If you paid, your pass can take a few minutes to open. If it still does not open, show the bank receipt to library staff.",
+    "checkAgain": "Check again",
+    "readNow": "Read the book now",
+    "backToBook": "Back to the book",
+    "needPassTitle": "This e-book needs a pass",
+    "needPass": "This is a paid e-book. Buy an e-book pass to read it online.",
+    "buyToRead": "Buy a pass to read",
+    "loadFailed": "Could not load the e-book pass. Please try again.",
+    "monthOne": "{n} month",
+    "monthMany": "{n} months",
+    "save": "Save {amount}"
+  },
+  "passSettings": {
+    "title": "E-book pass",
+    "subtitle": "Prices in Riel for each pass, and who reads paid e-books for free.",
+    "schoolFree": "Verified students and teachers read paid e-books free",
+    "schoolFreeHint": "When off, they pay the school price. Admins and librarians always read free.",
+    "plan": "Pass",
+    "publicPrice": "Public price",
+    "schoolPrice": "School price",
+    "onSale": "On sale",
+    "priceRule": "Prices are whole Riel, at least 100 Riel.",
+    "saved": "E-book pass prices saved."
   }
 }
