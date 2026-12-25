@@ -1,5 +1,5 @@
 <template>
-  <div v-if="store.currentEbook && signedFileUrl" class="space-y-4 sm:space-y-6 pb-12">
+  <div v-if="status === 'ready'" class="space-y-4 sm:space-y-6 pb-12">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-300 dark:border-white/10 p-3 sm:p-6 shadow-lg dark:shadow-black/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 transition-colors">
       <router-link
         :to="{ name: 'library-detail-page', params: { id: store.currentEbook.id } }"
@@ -19,8 +19,30 @@
 
     <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-300 dark:border-white/10 p-2 sm:p-6 md:p-8 shadow-lg dark:shadow-black/30 space-y-6 border-dashed transition-colors">
       <div class="bg-slate-50/70 dark:bg-slate-800/50 rounded-2xl border-2 border-slate-200 dark:border-white/10 p-2 sm:p-6 shadow-2xs overflow-hidden">
-        <EbookReader :ebook="store.currentEbook" :file-url="signedFileUrl" />
+        <EbookReader :ebook="store.currentEbook" @error="onReaderError" />
       </div>
+    </div>
+  </div>
+
+  <!-- Loading failed: say so instead of "Loading" forever -->
+  <div v-else-if="status === 'error'" class="flex flex-col items-center text-center py-20 px-4 gap-3" role="alert">
+    <p class="text-4xl">📕</p>
+    <p class="text-base font-black text-slate-800 dark:text-white">{{ t('digitalLibrary.reader.loadFailed') }}</p>
+    <p v-if="errorDetail" class="text-xs text-slate-500 dark:text-slate-400 max-w-md">{{ errorDetail }}</p>
+    <div class="flex flex-wrap justify-center gap-2 mt-2">
+      <button
+        type="button"
+        @click="load"
+        class="bg-green-700 hover:bg-green-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-colors"
+      >
+        {{ t('digitalLibrary.reader.tryAgain') }}
+      </button>
+      <router-link
+        :to="{ name: 'library-home-page' }"
+        class="inline-flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/30 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+      >
+        <span>←</span> {{ t('digitalLibrary.reader.backToLibrary') }}
+      </router-link>
     </div>
   </div>
 
@@ -40,17 +62,39 @@ import DownloadButton from '../components/DownloadButton.vue'
 const { t } = useI18n()
 const route = useRoute()
 const store = useLibraryStore()
-const signedFileUrl = ref('')
+const status = ref('loading') // loading | ready | error
+const errorDetail = ref('')
 
-onMounted(async () => {
-  await store.fetchEbook(route.params.id)
+async function load() {
+  status.value = 'loading'
+  errorDetail.value = ''
 
-  // Fetch a fresh 10-minute signed URL to actually load the file content —
-  // the /show endpoint intentionally never returns the raw file path.
-  // /read (not /download): reading works even when downloading is off.
-  const result = await store.openEbook(route.params.id)
-  if (result.success) {
-    signedFileUrl.value = result.file_url
+  const id = route.params.id
+  const ebook = await store.fetchEbook(id)
+  // Also guards against showing the e-book opened before this one
+  if (!ebook.success || String(store.currentEbook?.id) !== String(id)) {
+    errorDetail.value = ebook.message || ''
+    status.value = 'error'
+    return
   }
-})
+
+  // The viewer then loads the file itself with the login token (/file, inline only;
+  // reading works even when downloading is off). The server re-checks access each time.
+  status.value = 'ready'
+}
+
+// The file itself failed (missing, no access, damaged): same message, Try again, way back
+function onReaderError(e) {
+  const data = e?.response?.data
+  let message = ''
+  if (data instanceof ArrayBuffer) {
+    try { message = JSON.parse(new TextDecoder().decode(data))?.message || '' } catch { /* not JSON */ }
+  } else {
+    message = data?.message || ''
+  }
+  errorDetail.value = message
+  status.value = 'error'
+}
+
+onMounted(load)
 </script>

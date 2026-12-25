@@ -19,8 +19,9 @@
         <!-- Book Cover Box -->
         <div class="w-40 sm:w-48 md:w-56 aspect-[3/4] rounded-xl overflow-hidden bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-white/10 flex-shrink-0 shadow-sm relative">
           <img
-            v-if="cover"
+            v-if="cover && !coverFailed"
             :src="cover"
+            @error="coverFailed = true"
             class="w-full h-full object-cover"
           />
           <div v-else class="w-full h-full flex items-center justify-center text-4xl text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-slate-800">📖</div>
@@ -169,7 +170,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { BookOpenIcon, PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline'
@@ -195,6 +196,9 @@ const deleteError = ref('')
 
 // null when there is no cover or no API base URL: the placeholder shows instead
 const cover = computed(() => coverUrl(store.currentEbook?.book?.cover_image, { requireBase: true }))
+// a broken or missing image file also shows the placeholder
+const coverFailed = ref(false)
+watch(cover, () => { coverFailed.value = false })
 
 async function handleSaved() {
   showEditModal.value = false

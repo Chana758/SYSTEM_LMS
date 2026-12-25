@@ -2,17 +2,19 @@
   <div>
     <PdfViewer
       v-if="ebook.format === 'pdf'"
-      :file-url="fileUrl"
+      :file-url="pdfSource.url"
+      :http-headers="pdfSource.httpHeaders"
       :watermark-text="watermarkText"
       :initial-page="ebook.reading_progress?.last_page || 1"
       @page-change="savePdfProgress"
+      @error="emit('error', $event)"
     />
 
     <EpubViewer
       v-else-if="ebook.format === 'epub'"
-      :file-url="fileUrl"
       :ebook-id="ebook.id"
       :initial-chapter="ebook.reading_progress?.last_page || null"
+      @error="emit('error', $event)"
     />
 
     <div v-else class="bg-white dark:bg-slate-800/50 rounded-2xl border border-gray-200 dark:border-white/10 p-10 text-center">
@@ -34,6 +36,7 @@ import { computed, onBeforeUnmount } from 'vue'
 import debounce from 'lodash/debounce'
 import { useAuthStore } from '@/features/auth/store/authStore'
 import { useLibraryStore } from '../store/libraryStore'
+import { ebookService } from '../services/ebookService'
 
 const { t } = useI18n()
 
@@ -46,8 +49,11 @@ const watermarkText = computed(() => {
 
 const props = defineProps({
   ebook: { type: Object, required: true },
-  fileUrl: { type: String, required: true }, // signed URL fetched by the page before rendering
 })
+const emit = defineEmits(['error'])
+
+// Loaded with the user's login token: a copied address does not open the file
+const pdfSource = computed(() => ebookService.fileRequest(props.ebook.id))
 
 // Save the PDF page so the book reopens where the reader stopped (wait for page flipping to settle)
 const libraryStore = useLibraryStore()

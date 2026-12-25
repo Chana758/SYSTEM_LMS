@@ -130,6 +130,7 @@ function handleCategorySelect(id) {
 function handleSaved() {
   showAddModal.value = false
   store.fetchEbooks(1)
+  store.fetchCategories() // e-book counts changed
 }
 
 onMounted(() => {

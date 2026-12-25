@@ -28,6 +28,18 @@
               {{ b.title }} <span class="text-gray-400 dark:text-slate-500">— {{ b.author }}</span>
             </button>
           </div>
+          <!-- Only once a search has finished: never while typing or loading -->
+          <div
+            v-else-if="showResults && (searchStatus === 'empty' || searchStatus === 'error')"
+            class="absolute z-10 mt-1 w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-lg shadow-lg dark:shadow-black/40 px-3 py-2.5 text-sm"
+            role="status"
+          >
+            <template v-if="searchStatus === 'empty'">
+              <p class="font-medium text-slate-700 dark:text-slate-200">{{ t('digitalLibrary.formModal.noBooksFound', { query: searchedQuery }) }}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ t('digitalLibrary.formModal.noBooksFoundHint') }}</p>
+            </template>
+            <p v-else class="text-red-600 dark:text-red-400">{{ t('digitalLibrary.formModal.bookSearchFailed') }}</p>
+          </div>
         </div>
 
         <div>
@@ -35,8 +47,9 @@
             {{ t('digitalLibrary.formModal.fileLabel') }} ({{ isEdit ? t('digitalLibrary.formModal.fileKeepHint') : t('digitalLibrary.formModal.fileNewHint') }})
           </label>
           <input
+            ref="fileInput"
             type="file"
-            accept=".pdf,.epub,.mobi"
+            accept=".pdf,.epub,.mobi,application/pdf,application/epub+zip,application/x-mobipocket-ebook"
             @change="handleFileChange"
             :class="[inputClass, 'file:mr-3 file:rounded-md file:border-0 file:bg-emerald-600 file:px-3 file:py-1 file:text-xs file:font-bold file:text-white']"
           />
@@ -45,11 +58,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label :class="labelClass">{{ t('digitalLibrary.formModal.format') }}</label>
-            <select v-model="form.format" :class="[inputClass, 'dark:[color-scheme:dark]']">
+            <!-- Follows the chosen file; the server also refuses a file that does not match -->
+            <select v-model="form.format" disabled :class="[inputClass, 'dark:[color-scheme:dark] disabled:opacity-70 disabled:cursor-not-allowed']">
               <option value="pdf">PDF</option>
               <option value="epub">EPUB</option>
               <option value="mobi">MOBI</option>
             </select>
+            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">{{ t('digitalLibrary.formModal.formatFromFile') }}</p>
           </div>
           <div>
             <label :class="labelClass">{{ t('digitalLibrary.formModal.accessType') }}</label>
@@ -114,6 +129,10 @@ const bookQuery = ref('')
 const bookResults = ref([])
 const selectedBook = ref(null)
 const showResults = ref(false)
+// idle | typing | loading | found | empty | error
+const searchStatus = ref('idle')
+const searchedQuery = ref('') // the text the last finished search used
+let searchSeq = 0 // only the newest search may update the list
 
 const form = ref({
   format: props.ebook?.format || 'pdf',
@@ -133,22 +152,61 @@ let searchTimeout = null
 function debouncedSearch() {
   selectedBook.value = null
   clearTimeout(searchTimeout)
+  searchSeq++ // a response still on its way is now out of date
+  searchStatus.value = bookQuery.value.trim() ? 'typing' : 'idle'
+  if (searchStatus.value === 'idle') bookResults.value = []
   searchTimeout = setTimeout(searchBooks, 350)
 }
 async function searchBooks() {
-  if (!bookQuery.value.trim()) { bookResults.value = []; return }
-  const { data } = await apiClient.get('/books', { params: { search: bookQuery.value, per_page: 5 } })
-  bookResults.value = data.data ?? data
+  const query = bookQuery.value.trim()
+  if (!query) { bookResults.value = []; searchStatus.value = 'idle'; return }
+
+  const seq = ++searchSeq
+  searchStatus.value = 'loading'
+  try {
+    const { data } = await apiClient.get('/books', { params: { search: query, per_page: 5 } })
+    if (seq !== searchSeq) return // a newer search started: ignore this old answer
+    bookResults.value = data.data ?? data
+    searchedQuery.value = query
+    searchStatus.value = bookResults.value.length ? 'found' : 'empty'
+  } catch (e) {
+    if (seq !== searchSeq) return
+    bookResults.value = []
+    searchStatus.value = 'error'
+  }
   showResults.value = true
 }
 function selectBook(b) {
   selectedBook.value = b
   bookQuery.value = b.title
   showResults.value = false
+  searchStatus.value = 'idle'
+}
+
+const fileInput = ref(null)
+const EXTENSION_FORMATS = { pdf: 'pdf', epub: 'epub', mobi: 'mobi' }
+const MIME_FORMATS = { 'application/pdf': 'pdf', 'application/epub+zip': 'epub', 'application/x-mobipocket-ebook': 'mobi' }
+
+/** PDF / EPUB / MOBI from the file name, else from the type the browser reports; null if neither. */
+function detectFormat(file) {
+  const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : ''
+  return EXTENSION_FORMATS[ext] || MIME_FORMATS[file.type] || null
 }
 
 function handleFileChange(e) {
-  selectedFile.value = e.target.files[0] || null
+  errorMessage.value = ''
+  const file = e.target.files[0] || null
+  if (!file) { selectedFile.value = null; return }
+
+  const format = detectFormat(file)
+  if (!format) {
+    selectedFile.value = null
+    if (fileInput.value) fileInput.value.value = ''
+    errorMessage.value = t('digitalLibrary.formModal.unsupportedFile')
+    return
+  }
+  selectedFile.value = file
+  form.value.format = format
 }
 
 async function handleSubmit() {

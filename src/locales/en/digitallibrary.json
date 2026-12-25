@@ -12,15 +12,15 @@
   "addFirstEbook": "+ Add your first e-book",
   "card": {
     "members": "Members",
-    "public": "Public"
+    "public": "All users"
   },
   "detail": {
     "backToLibrary": "Digital Library",
     "author": "Author",
     "format": "Format",
     "access": "Access",
-    "accessPublic": "Public",
-    "accessMembersOnly": "Members Only",
+    "accessPublic": "All users",
+    "accessMembersOnly": "Members only",
     "views": "Views",
     "downloads": "Downloads",
     "readingProgress": "You're {percent}% through this book.",
@@ -39,10 +39,17 @@
   "reader": {
     "backToDetails": "Back to details",
     "loading": "Loading e-book reader...",
+    "loadFailed": "Could not open this e-book.",
+    "tryAgain": "Try again",
+    "backToLibrary": "Back to the digital library",
     "mobiNotSupported": "MOBI format preview isn't supported in-browser.",
     "downloadToRead": "Please download the file to read it on your device.",
     "previous": "Previous",
     "next": "Next",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitPage": "Fit page",
+    "fitWidth": "Fit width",
     "read": "read",
     "pdfViewerTitle": "PDF Viewer",
     "noFileToPreview": "No file available to preview.",
@@ -89,13 +96,18 @@
     "addEbook": "Add E-book",
     "selectBookError": "Please select a book.",
     "chooseFileError": "Please choose a file.",
+    "formatFromFile": "Set automatically from the file you choose.",
+    "unsupportedFile": "Choose a PDF, EPUB or MOBI file.",
+    "noBooksFound": "No books found for “{query}”.",
+    "noBooksFoundHint": "Try typing only part of the title or the author's name. If the book is not in the catalogue yet, add it on the Books page first.",
+    "bookSearchFailed": "Could not search for books. Check your connection and try again.",
     "licenseType": "License"
   },
   "license": {
-    "public_domain": "Public domain",
+    "public_domain": "Public domain (copyright expired)",
     "school": "School material",
     "licensed": "Author (licensed)",
-    "public_domainHint": "Free for everyone. Download can be allowed.",
+    "public_domainHint": "Copyright has expired: free for everyone. Download can be allowed.",
     "schoolHint": "The school's own material, free. Download can be allowed.",
     "licensedHint": "An author's book under agreement: read online only, never downloadable."
   }

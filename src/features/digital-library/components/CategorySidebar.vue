@@ -23,11 +23,11 @@
     >
       <span>{{ c.name }}</span>
       <span
-        v-if="c.books_count !== undefined"
+        v-if="c.ebooks_count !== undefined"
         class="text-xs px-1.5 rounded-full flex-shrink-0"
         :class="activeId === c.id ? 'bg-white/20' : 'bg-gray-100 dark:bg-white/10 text-gray-400 dark:text-slate-400'"
       >
-        {{ c.books_count }}
+        {{ c.ebooks_count }}
       </span>
     </button>
   </nav>

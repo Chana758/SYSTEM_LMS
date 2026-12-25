@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import { ebookService } from '@/features/digital-library/services/ebookService'
-import { libraryService } from '@/features/digital-library/services/libraryService'
 
 export const useLibraryStore = defineStore('digitalLibrary', {
   state: () => ({
@@ -41,7 +40,8 @@ export const useLibraryStore = defineStore('digitalLibrary', {
 
     async fetchCategories() {
       try {
-        const { data } = await libraryService.getCategories()
+        // E-book counts (not printed books); categories without e-books are hidden
+        const { data } = await ebookService.getCategories()
         this.categories = data.data ?? data
       } catch (e) {
         this.error = e.response?.data?.message || 'Failed to load categories.'
@@ -53,28 +53,28 @@ export const useLibraryStore = defineStore('digitalLibrary', {
       try {
         const { data } = await ebookService.getEbook(id)
         this.currentEbook = data
+        return { success: true }
       } catch (e) {
         this.error = e.response?.data?.message || 'E-book not found.'
+        return { success: false, message: this.error }
       } finally {
         this.loading = false
-      }
-    },
-
-    async openEbook(id) {
-      try {
-        const { data } = await ebookService.read(id)
-        return { success: true, ...data }
-      } catch (e) {
-        return { success: false, message: e.response?.data?.message || 'Could not open this e-book.' }
       }
     },
 
     async downloadEbook(id) {
       try {
         const { data } = await ebookService.download(id)
-        return { success: true, ...data }
+        return { success: true, blob: data }
       } catch (e) {
-        return { success: false, message: e.response?.data?.message || 'Download failed.' }
+        // The answer was asked for as a file, so an error message arrives as a Blob too
+        let message = ''
+        try {
+          message = JSON.parse(await e.response?.data?.text?.())?.message || ''
+        } catch {
+          // not JSON: keep the generic message
+        }
+        return { success: false, status: e.response?.status, message: message || 'Download failed.' }
       }
     },
 

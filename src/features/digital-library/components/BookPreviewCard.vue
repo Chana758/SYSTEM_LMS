@@ -5,8 +5,9 @@
   >
     <div class="relative aspect-[3/4] bg-gray-100 dark:bg-slate-800 overflow-hidden">
       <img
-        v-if="cover"
+        v-if="cover && !coverFailed"
         :src="cover"
+        @error="coverFailed = true"
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
       />
       <div v-else class="w-full h-full flex items-center justify-center text-4xl text-gray-300 dark:text-slate-600">📖</div>
@@ -36,7 +37,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDownTrayIcon } from '@heroicons/vue/24/outline'
 import { coverUrl } from '@/utils/coverUrl'
@@ -47,4 +48,7 @@ const props = defineProps({ ebook: { type: Object, required: true } })
 
 // null when there is no cover or no API base URL: the placeholder shows instead
 const cover = computed(() => coverUrl(props.ebook.book?.cover_image, { requireBase: true }))
+// a broken or missing image file also shows the placeholder
+const coverFailed = ref(false)
+watch(cover, () => { coverFailed.value = false })
 </script>

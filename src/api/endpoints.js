@@ -121,11 +121,14 @@ export const ENDPOINTS = {
 
   EBOOKS: {
     LIST: '/ebooks',
+    // Categories with their e-book count; empty ones are left out
+    CATEGORIES: '/ebooks/categories',
     CREATE: '/ebooks',
     SHOW: (id) => `/ebooks/${id}`,
     UPDATE: (id) => `/ebooks/${id}`,
     DELETE: (id) => `/ebooks/${id}`,
-    READ: (id) => `/ebooks/${id}/read`,
+    // The file itself: needs the login token, permission checked every time, never a download
+    FILE: (id) => `/ebooks/${id}/file`,
     DOWNLOAD: (id) => `/ebooks/${id}/download`,
     GET_PROGRESS: (id) => `/ebooks/${id}/progress`,
     UPDATE_PROGRESS: (id) => `/ebooks/${id}/progress`,
